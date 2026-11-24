@@ -152,3 +152,9 @@
   padding: 24px;
   font-size: 0.9rem;
 }
+.hero .imagen {
+  max-width: 420px;
+  height: 260px;
+  object-fit: cover;
+  margin-left: auto;
+}
