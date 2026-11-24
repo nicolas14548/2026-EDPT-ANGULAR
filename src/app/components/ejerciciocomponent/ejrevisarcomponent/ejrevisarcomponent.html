@@ -2,11 +2,16 @@
     <h2>Revisar mi ejercicio</h2>
 
     <form (ngSubmit)="revisarEjercicio()">
-        <p>Foto de tu ejercicio del cuaderno:</p>
+        <p>Foto de tu ejercicio del cuaderno (opcional si lo describe):</p>
         <input type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
         <img [src]="imagenBase64" alt="Vista previa" class="vista">
         }
+
+        <mat-form-field class="example-full-width">
+            <mat-label>Describa el ejercicio y su respuesta (si no sube foto)</mat-label>
+            <textarea matInput rows="4" [(ngModel)]="descripcion" name="descripcion"></textarea>
+        </mat-form-field>
 
         <mat-form-field class="example-full-width">
             <mat-label>Materia</mat-label>

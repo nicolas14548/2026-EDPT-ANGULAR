@@ -14,6 +14,7 @@ import { RevisionIADTO } from '../../../models/RevisionIADTO';
 })
 export class Ejrevisarcomponent {
   materia: string = ''
+  descripcion: string = ''
   imagenBase64: string | null = null
   revision: RevisionIADTO | null = null
   mensaje: string = ''
@@ -43,12 +44,12 @@ export class Ejrevisarcomponent {
   }
 
   private validarDatos(): boolean {
-    if (!this.imagenBase64) {
-      this.mensaje = 'Suba la foto de su ejercicio'
-      return false
-    }
     if (!this.materia.trim()) {
       this.mensaje = 'Ingrese la materia'
+      return false
+    }
+    if (!this.imagenBase64 && !this.descripcion.trim()) {
+      this.mensaje = 'Suba una foto de su ejercicio o escríbalo en la descripción'
       return false
     }
     return true
@@ -60,9 +61,11 @@ export class Ejrevisarcomponent {
   }
 
   private obtenerRevision(): void {
-    const imagen = this.imagenBase64
-    if (!imagen) return
-    this.gS.revisarCuaderno(this.materia, imagen).subscribe({
+    this.gS.revisarCuaderno(
+      this.materia,
+      this.imagenBase64,
+      this.descripcion.trim()
+    ).subscribe({
       next: data => {
         try {
           this.revision = this.gS.leerJson(data)

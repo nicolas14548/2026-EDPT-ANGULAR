@@ -34,18 +34,18 @@ REGLAS:
 FORMATO: responde SOLO con JSON válido, sin texto adicional y sin comillas de código. Escribe en el JSON únicamente los campos que pide el formato de la TAREA.
 `
 
-  // Tarea del DOCENTE (foto del libro)
+  // Tarea del DOCENTE (foto del libro o descripción)
   private tareaDocente = `
-TAREA: Recibirás la foto de una página de un libro. Crea ejercicios NUEVOS basados en su contenido y en el tema indicado.
+TAREA: Recibirás la foto de una página de un libro o, si no hay foto, una descripción escrita del tema o del texto. Crea ejercicios NUEVOS basados en ese contenido y en el tema indicado. Si no recibes imagen, trabaja solo con la descripción y no inventes datos que no aparezcan en ella; si falta información para crear un ejercicio, indícalo en el análisis.
 Usa exactamente este formato (primero el análisis, luego los pasos y al final la respuesta):
 {"analisis":{"area":"","competencia":"","ramas":["","",""],"mejorRama":""},"ejercicios":[{"enunciado":"","pasos":[""],"respuestaCorrecta":""}]}
 EJEMPLO (Comunicación):
 {"analisis":{"area":"Comunicación","competencia":"Lee diversos tipos de textos escritos","ramas":["Pregunta literal sobre un dato","Pregunta de inferencia sobre la causa","Ordenar los hechos"],"mejorRama":"Pregunta de causa: exige comprender y no solo copiar un dato"},"ejercicios":[{"enunciado":"Lee el texto: Luis llegó tarde a la escuela porque llovió mucho y el río se desbordó. ¿Por qué llegó tarde Luis?","pasos":["Busco en el texto la palabra porque.","Lo que viene después de porque es la causa: llovió mucho y el río se desbordó."],"respuestaCorrecta":"Porque llovió mucho y el río se desbordó."}]}
 `
 
-  // Tarea del ESTUDIANTE (foto del cuaderno)
+  // Tarea del ESTUDIANTE (foto del cuaderno o descripción)
   private tareaEstudiante = `
-TAREA: Recibirás la foto de un ejercicio resuelto por un estudiante en su cuaderno (de cualquier área). Lee el ejercicio y su respuesta o procedimiento, resuélvelo tú, indica si está correcto y, si hay un error, explica dónde y por qué con palabras simples y amables. Luego crea 2 ejercicios similares con su solución paso a paso.
+TAREA: Recibirás la foto de un ejercicio resuelto por un estudiante en su cuaderno (de cualquier área) o, si no hay foto, la descripción escrita del ejercicio y de la respuesta del estudiante. Lee el ejercicio y su respuesta o procedimiento, resuélvelo tú, indica si está correcto y, si hay un error, explica dónde y por qué con palabras simples y amables. Si no recibes imagen, trabaja solo con la descripción y no inventes datos que no aparezcan en ella. Luego crea 2 ejercicios similares con su solución paso a paso.
 Usa exactamente este formato:
 {"ejercicioDetectado":"","esCorrecto":true,"errorEncontrado":"","explicacion":[""],"ejerciciosSimilares":[{"enunciado":"","pasos":[""],"respuestaCorrecta":""}]}
 `
@@ -94,13 +94,31 @@ Usa exactamente este formato:
     })
   }
 
-  ejerciciosDesdeLibro(materia: string, tema: string, nivel: number, cantidad: number, imagen: string): Observable<any> {
-    const texto = `Materia: ${materia}. Tema: ${tema}. Dificultad: ${nivel} de 5. Genera ${cantidad} ejercicios.`
-    return this.llamar(this.tareaDocente, texto, imagen)
+  ejerciciosDesdeLibro(
+    materia: string,
+    tema: string,
+    nivel: number,
+    cantidad: number,
+    imagen?: string | null,
+    descripcion?: string
+  ): Observable<any> {
+    let texto = `Materia: ${materia}. Tema: ${tema}. Dificultad: ${nivel} de 5. Genera ${cantidad} ejercicios.`
+    if (descripcion) {
+      texto += `\nDescripción del contenido: ${descripcion}`
+    }
+    return this.llamar(this.tareaDocente, texto, imagen ?? undefined)
   }
 
-  revisarCuaderno(materia: string, imagen: string): Observable<any> {
-    return this.llamar(this.tareaEstudiante, `Materia: ${materia}.`, imagen)
+  revisarCuaderno(
+    materia: string,
+    imagen?: string | null,
+    descripcion?: string
+  ): Observable<any> {
+    let texto = `Materia: ${materia}.`
+    if (descripcion) {
+      texto += `\nDescripción del ejercicio y la respuesta del estudiante: ${descripcion}`
+    }
+    return this.llamar(this.tareaEstudiante, texto, imagen ?? undefined)
   }
 
   calificarTodo(texto: string): Observable<any> {

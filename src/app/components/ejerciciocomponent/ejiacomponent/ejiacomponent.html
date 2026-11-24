@@ -2,11 +2,16 @@
     <h2>Generar ejercicios con IA</h2>
 
     <form (ngSubmit)="generarEjercicios()">
-        <p>Foto de la página del libro:</p>
+        <p>Foto de la página del libro (opcional si escribe una descripción):</p>
         <input type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
         <img [src]="imagenBase64" alt="Vista previa" class="vista">
         }
+
+        <mat-form-field class="example-full-width">
+            <mat-label>Descripción del contenido (si no sube foto)</mat-label>
+            <textarea matInput rows="4" [(ngModel)]="descripcion" name="descripcion"></textarea>
+        </mat-form-field>
 
         <mat-form-field>
             <mat-label>Materia</mat-label>

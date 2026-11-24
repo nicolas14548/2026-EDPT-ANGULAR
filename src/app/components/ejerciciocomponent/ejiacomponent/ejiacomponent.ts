@@ -19,6 +19,7 @@ import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
 export class Ejiacomponent {
   materia: string = ''
   tema: string = ''
+  descripcion: string = ''
   nivel: number = 1
   cantidad: number = 3
   imagenBase64: string | null = null
@@ -67,12 +68,16 @@ export class Ejiacomponent {
   }
 
   private validarDatos(): boolean {
-    if (!this.imagenBase64) {
-      this.mensaje = 'Suba la foto de la página del libro'
+    if (!this.materia) {
+      this.mensaje = 'Seleccione la materia'
       return false
     }
-    if (!this.materia || !this.tema.trim()) {
-      this.mensaje = 'Seleccione la materia e ingrese el tema'
+    if (!this.tema.trim()) {
+      this.mensaje = 'Ingrese el tema'
+      return false
+    }
+    if (!this.imagenBase64 && !this.descripcion.trim()) {
+      this.mensaje = 'Suba la foto de la página del libro o escriba una descripción del contenido'
       return false
     }
     return true
@@ -86,10 +91,13 @@ export class Ejiacomponent {
   }
 
   private obtenerEjercicios(): void {
-    const imagen = this.imagenBase64
-    if (!imagen) return
     this.gS.ejerciciosDesdeLibro(
-      this.materia, this.tema, Number(this.nivel), Number(this.cantidad), imagen
+      this.materia,
+      this.tema,
+      Number(this.nivel),
+      Number(this.cantidad),
+      this.imagenBase64,
+      this.descripcion.trim()
     ).subscribe({
       next: data => {
         try {
