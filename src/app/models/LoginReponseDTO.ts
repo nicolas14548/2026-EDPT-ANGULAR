@@ -3,4 +3,6 @@ export class LoginResponseDTO {
     username: string = ''
     roles: string[] = []
     id: number | null = null
+    idUsuario: number | null = null
+    userId: number | null = null
 }

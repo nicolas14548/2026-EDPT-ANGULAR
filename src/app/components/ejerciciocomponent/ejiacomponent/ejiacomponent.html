@@ -1,7 +1,7 @@
 <div class="container">
     <h2>Generar ejercicios con IA</h2>
 
-    <form (ngSubmit)="generar()">
+    <form (ngSubmit)="generarEjercicios()">
         <p>Foto de la página del libro:</p>
         <input type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
@@ -75,7 +75,7 @@
         @if (guardados[i]) {
         <p class="ok">Guardado correctamente</p>
         } @else {
-        <button type="button" (click)="guardar(e, i)">Guardar</button>
+        <button type="button" (click)="guardarEjercicio(e, i)">Guardar</button>
         }
     </div>
     }

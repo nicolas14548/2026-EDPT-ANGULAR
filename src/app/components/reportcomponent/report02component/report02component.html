@@ -1,0 +1,21 @@
+<div class="container">
+  <h2>Evaluaciones por Estado</h2>
+  <div class="resumen">
+    <article>
+      <span>Estados</span>
+      <strong>{{ totalEstados }}</strong>
+    </article>
+    <article>
+      <span>Evaluaciones</span>
+      <strong>{{ totalEvaluaciones }}</strong>
+    </article>
+  </div>
+  <div class="grafico">
+    <canvas
+      baseChart
+      [type]="chartType"
+      [data]="chartData"
+      [options]="chartOptions">
+    </canvas>
+  </div>
+</div>

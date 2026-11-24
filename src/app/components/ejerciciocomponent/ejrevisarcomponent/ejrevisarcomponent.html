@@ -1,7 +1,7 @@
 <div class="container">
     <h2>Revisar mi ejercicio</h2>
 
-    <form (ngSubmit)="revisar()">
+    <form (ngSubmit)="revisarEjercicio()">
         <p>Foto de tu ejercicio del cuaderno:</p>
         <input type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {

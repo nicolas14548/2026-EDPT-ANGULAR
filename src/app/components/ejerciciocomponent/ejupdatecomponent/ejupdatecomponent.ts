@@ -8,8 +8,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
 import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
-import { Usuarioservice } from '../../../services/usuarioservice';
-import { UsuarioDTO } from '../../../models/UsuarioDTO';
 
 @Component({
   selector: 'app-ejupdatecomponent',
@@ -26,13 +24,11 @@ import { UsuarioDTO } from '../../../models/UsuarioDTO';
 export class Ejupdatecomponent implements OnInit {
   id: number = 0
 
-  usuarios: UsuarioDTO[] = []
   form: FormGroup
   mensaje: string = ''
 
   constructor(
     private cS: Ejercicioservice,
-    private uS: Usuarioservice,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
@@ -60,17 +56,6 @@ export class Ejupdatecomponent implements OnInit {
       this.mensaje = 'ID inválido'
       return
     }
-    this.uS.getUsuario().subscribe({
-      next: data => {
-        this.usuarios = data
-        this.cdr.detectChanges()
-      },
-      error: error => {
-        console.error(error)
-        this.mensaje = error?.error?.message ?? 'Error al cargar los usuarios'
-        this.cdr.detectChanges()
-      }
-    })
     this.buscarPorId()
   }
 
@@ -100,7 +85,7 @@ export class Ejupdatecomponent implements OnInit {
     })
   }
 
-  actualizar(): void {
+  actualizarEjercicio(): void {
     if (this.form.invalid) {
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return

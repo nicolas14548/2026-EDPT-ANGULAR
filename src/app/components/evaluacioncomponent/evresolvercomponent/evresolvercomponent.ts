@@ -12,6 +12,7 @@ import { EjercicioDTO } from '../../../models/EjercicioDTO';
 import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
 import { EvaluacionInsertDTO } from '../../../models/EvaluacionInsertDTO';
 import { ResultadoItemDTO } from '../../../models/ResultadoItemDTO';
+import { Usuarioservice } from '../../../services/usuarioservice';
 
 @Component({
   selector: 'app-evresolvercomponent',
@@ -46,13 +47,16 @@ export class Evresolvercomponent implements OnInit {
   constructor(
     private eS: Ejercicioservice,
     private evS: Evaluacionservice,
+    private uS: Usuarioservice,
     private gS: Groqservice,
     private lS: Loginservice,
     private cdr: ChangeDetectorRef
   ) { }
 
   get materias(): string[] {
-    return [...new Set(this.ejercicios.filter(e => e.estado === 'ACTIVO').map(e => e.materia))]
+    return [...new Set(this.ejercicios
+      .filter(e => e.estado === 'ACTIVO')
+      .map(e => e.materia))]
   }
 
   get temas(): string[] {
@@ -64,7 +68,23 @@ export class Evresolvercomponent implements OnInit {
   ngOnInit(): void {
     this.idEstudiante = this.lS.getUserId() ?? 0
     this.estudianteNombre = this.lS.getUsername()
+    if (this.idEstudiante < 1) {
+      this.uS.getUsuario().subscribe({
+        next: data => {
+          const correo = this.estudianteNombre.trim().toLowerCase()
+          const usuario = data.find(u => u.email.trim().toLowerCase() === correo)
+          if (usuario) {
+            this.idEstudiante = usuario.id
+          }
+          this.cdr.detectChanges()
+        },
+        error: err => console.log(err)
+      })
+    }
+    this.cargarEjercicios()
+  }
 
+  private cargarEjercicios(): void {
     this.eS.getEjercicio().subscribe({
       next: data => {
         this.ejercicios = data
@@ -93,21 +113,37 @@ export class Evresolvercomponent implements OnInit {
   }
 
   comenzar() {
+    if (!this.validarComienzo()) return
+    this.prepararExamen()
+  }
+
+  private validarComienzo(): boolean {
     if (this.idEstudiante < 1) {
       this.mensaje = 'Su sesión no tiene id de usuario. Cierre sesión e inicie de nuevo.'
-      return
+      return false
     }
     if (!this.materia || !this.tema) {
       this.mensaje = 'Seleccione la materia y el tema'
-      return
+      return false
     }
     const cantidad = Math.min(5, Math.max(1, Number(this.cantidad)))
     const disponibles = this.ejercicios.filter(e =>
-      e.estado === 'ACTIVO' && e.materia === this.materia && e.tema === this.tema)
+      e.estado === 'ACTIVO' &&
+      e.materia === this.materia &&
+      e.tema === this.tema)
     if (disponibles.length === 0) {
       this.mensaje = 'No hay ejercicios disponibles para esa materia y tema'
-      return
+      return false
     }
+    return true
+  }
+
+  private prepararExamen(): void {
+    const cantidad = Math.min(5, Math.max(1, Number(this.cantidad)))
+    const disponibles = this.ejercicios.filter(e =>
+      e.estado === 'ACTIVO' &&
+      e.materia === this.materia &&
+      e.tema === this.tema)
     this.examen = disponibles.slice(0, cantidad)
     this.respuestas = this.examen.map(() => '')
     this.indice = 0

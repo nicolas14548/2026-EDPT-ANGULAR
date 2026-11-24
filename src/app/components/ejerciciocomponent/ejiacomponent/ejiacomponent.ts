@@ -50,28 +50,46 @@ export class Ejiacomponent {
   onFileSelected(event: Event) {
     const archivo = (event.target as HTMLInputElement).files?.[0]
     if (!archivo) return
+    this.cargarImagen(archivo)
+  }
+
+  private cargarImagen(archivo: File): void {
     this.gS.leerImagen(archivo, base64 => {
       this.imagenBase64 = base64
       this.cdr.detectChanges()
     })
   }
 
-  generar() {
+  generarEjercicios() {
+    if (!this.validarDatos()) return
+    this.iniciarGeneracion()
+    this.obtenerEjercicios()
+  }
+
+  private validarDatos(): boolean {
     if (!this.imagenBase64) {
       this.mensaje = 'Suba la foto de la página del libro'
-      return
+      return false
     }
     if (!this.materia || !this.tema.trim()) {
       this.mensaje = 'Seleccione la materia e ingrese el tema'
-      return
+      return false
     }
+    return true
+  }
+
+  private iniciarGeneracion(): void {
     this.mensaje = 'Generando.....'
     this.ejercicios = []
     this.guardados = []
     this.analisis = null
+  }
 
+  private obtenerEjercicios(): void {
+    const imagen = this.imagenBase64
+    if (!imagen) return
     this.gS.ejerciciosDesdeLibro(
-      this.materia, this.tema, Number(this.nivel), Number(this.cantidad), this.imagenBase64
+      this.materia, this.tema, Number(this.nivel), Number(this.cantidad), imagen
     ).subscribe({
       next: data => {
         try {
@@ -93,7 +111,7 @@ export class Ejiacomponent {
     })
   }
 
-  guardar(e: EjercicioIADTO, i: number) {
+  guardarEjercicio(e: EjercicioIADTO, i: number) {
     const dto: EjercicioInsertDTO = {
       id: 0,
       materia: this.materia,

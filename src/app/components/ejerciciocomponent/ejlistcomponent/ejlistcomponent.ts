@@ -69,7 +69,7 @@ export class Ejlistcomponent implements OnInit {
     })
   }
 
-  eliminar(id: number): void {
+  eliminarEjercicio(id: number): void {
     this.cS.deleteEjercicio(id).subscribe({
       next: () => {
         this.mensaje = 'Ejercicio eliminado correctamente'

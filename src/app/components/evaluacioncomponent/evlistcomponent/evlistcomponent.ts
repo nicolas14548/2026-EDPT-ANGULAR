@@ -22,21 +22,13 @@ export class Evlistcomponent implements OnInit {
   displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C8', 'C9', 'C6', 'C7']
   dataSource: EvaluacionDTO[] = []
   mensaje: string = ''
-  usuarios: UsuarioDTO[] = []
 
   constructor(private cS: Evaluacionservice,
-    private cdr: ChangeDetectorRef,
-    private uS: Usuarioservice
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
     this.cargarUsuarios()
-    this.uS.getUsuario().subscribe({
-      next: data => {
-        this.usuarios = data
-        this.cdr.detectChanges()
-      }, error: err => console.log(err)
-    })
     this.obtener()
   }
 
@@ -74,11 +66,11 @@ export class Evlistcomponent implements OnInit {
   }
 
   nombreEstudiante(idEstudiante: number): string {
-    const u = this.usuarios.find(x => x.id === idEstudiante)
+    const u = this.listaUsuarios.find(x => x.id === idEstudiante)
     return u ? `${u.nombre} ${u.apellido}` : String(idEstudiante)
   }
 
-  eliminar(id: number): void {
+  eliminarEvaluacion(id: number): void {
     this.cS.deleteEvaluacion(id).subscribe({
       next: () => {
         this.mensaje = 'Evaluación eliminada correctamente'

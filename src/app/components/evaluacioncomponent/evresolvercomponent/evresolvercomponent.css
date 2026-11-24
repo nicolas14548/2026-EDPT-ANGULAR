@@ -10,13 +10,6 @@
     box-sizing: border-box;
 }
 
-h2,
-h3,
-h4,
-h5 {
-    color: #1F2A37;
-}
-
 h2 {
     text-align: center;
     color: #D71920;
@@ -30,23 +23,20 @@ mat-form-field {
     margin: 0;
 }
 
-.container p {
-    color: #1F2A37;
-}
-
-.ejercicio p {
-    font-size: 14px;
-}
-
 button {
     width: 100%;
     min-height: 42px;
     margin: 5px 0 0 0;
     background-color: #D71920;
-    color: white;
+    color: #ffffff;
     font-size: 16px;
     font-weight: bold;
     border-radius: 8px;
+}
+
+button:not(:disabled) .mdc-button__label,
+button:not(:disabled) {
+    color: #ffffff;
 }
 
 button:hover {
@@ -55,15 +45,54 @@ button:hover {
 }
 
 button:disabled {
-    background: #BFC4CA;
+    background: #E5E7EB;
+    color: #6B7280;
     cursor: not-allowed;
     box-shadow: none;
 }
 
-.progreso { font-weight: 700; color: #D71920; }
-.mensaje { margin: 12px 0; padding: 10px; text-align: center; background: #F5F5F5; color: #D71920; border-radius: 6px; font-weight: 600; }
-.ok { color: #1f7a43; font-weight: 700; }
-.error { color: #b00020; font-weight: 700; }
+button .mdc-button__label {
+    color: inherit;
+}
+
+.estudiante,
+.progreso,
+.mensaje,
+.ejercicio p,
+h3,
+h4,
+h5 {
+    color: #1F2A37;
+}
+
+.estudiante {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.progreso {
+    color: #D71920;
+    font-weight: 700;
+}
+
+.mensaje {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #D71920;
+}
+
+.ok {
+    color: #1f7a43;
+    font-weight: 700;
+}
+
+.error {
+    color: #b00020;
+    font-weight: 700;
+}
 
 .ejercicio {
     border: 1px solid #E5E7EB;

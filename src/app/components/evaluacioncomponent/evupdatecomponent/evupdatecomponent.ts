@@ -81,7 +81,7 @@ export class Evupdatecomponent implements OnInit {
     })
   }
 
-  actualizar(): void {
+  actualizarEvaluacion(): void {
     if (this.form.invalid) {
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return

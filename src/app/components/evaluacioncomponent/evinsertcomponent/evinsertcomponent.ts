@@ -51,7 +51,7 @@ export class Evinsertcomponent implements OnInit {
     })
   }
 
-  insertar(): void {
+  insertarEvaluacion(): void {
     if (this.form.invalid) {
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return

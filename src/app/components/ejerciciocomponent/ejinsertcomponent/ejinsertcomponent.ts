@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,8 +7,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
 import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
-import { Usuarioservice } from '../../../services/usuarioservice';
-import { UsuarioDTO } from '../../../models/UsuarioDTO';
 
 @Component({
   selector: 'app-ejinsertcomponent',
@@ -22,15 +20,12 @@ import { UsuarioDTO } from '../../../models/UsuarioDTO';
   templateUrl: './ejinsertcomponent.html',
   styleUrl: './ejinsertcomponent.css',
 })
-export class Ejinsertcomponent implements OnInit {
-
-  usuarios: UsuarioDTO[] = []
+export class Ejinsertcomponent {
   form: FormGroup
   mensaje: string = ''
 
   constructor(
     private cS: Ejercicioservice,
-    private uS: Usuarioservice,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
   ) {
@@ -47,21 +42,7 @@ export class Ejinsertcomponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    this.uS.getUsuario().subscribe({
-      next: data => {
-        this.usuarios = data
-        this.cdr.detectChanges()
-      },
-      error: error => {
-        console.error(error)
-        this.mensaje = error?.error?.message ?? 'Error al cargar los usuarios'
-        this.cdr.detectChanges()
-      }
-    })
-  }
-
-  insertar(): void {
+  insertarEjercicio(): void {
     if (this.form.invalid) {
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return

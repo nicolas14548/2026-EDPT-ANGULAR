@@ -26,6 +26,10 @@ import { Ejrevisarcomponent } from './components/ejerciciocomponent/ejrevisarcom
 import { Ucantidadcomponent } from './components/usuariocomponent/ucantidadcomponent/ucantidadcomponent';
 import { Evcantidadcomponent } from './components/evaluacioncomponent/evcantidadcomponent/evcantidadcomponent';
 import { Evresolvercomponent } from './components/evaluacioncomponent/evresolvercomponent/evresolvercomponent';
+import { Reportcomponent } from './components/reportcomponent/reportcomponent';
+import { Report01component } from './components/reportcomponent/report01component/report01component';
+import { Report02component } from './components/reportcomponent/report02component/report02component';
+import { Report03component } from './components/reportcomponent/report03component/report03component';
 import { Evdashboardcomponent } from './components/evaluacioncomponent/evdashboardcomponent/evdashboardcomponent';
 
 export const routes: Routes = [
@@ -51,6 +55,32 @@ export const routes: Routes = [
     component: Evdashboardcomponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN', 'DOCENTE'] },
+  },
+
+  {
+    path: 'reportes',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'DOCENTE'] },
+    component: Reportcomponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'reporte01',
+        pathMatch: 'full',
+      },
+      {
+        path: 'reporte01',
+        component: Report01component,
+      },
+      {
+        path: 'reporte02',
+        component: Report02component,
+      },
+      {
+        path: 'reporte03',
+        component: Report03component,
+      },
+    ],
   },
 
   {

@@ -26,25 +26,43 @@ export class Ejrevisarcomponent {
   onFileSelected(event: Event) {
     const archivo = (event.target as HTMLInputElement).files?.[0]
     if (!archivo) return
+    this.cargarImagen(archivo)
+  }
+
+  private cargarImagen(archivo: File): void {
     this.gS.leerImagen(archivo, base64 => {
       this.imagenBase64 = base64
       this.cdr.detectChanges()
     })
   }
 
-  revisar() {
+  revisarEjercicio() {
+    if (!this.validarDatos()) return
+    this.iniciarRevision()
+    this.obtenerRevision()
+  }
+
+  private validarDatos(): boolean {
     if (!this.imagenBase64) {
       this.mensaje = 'Suba la foto de su ejercicio'
-      return
+      return false
     }
     if (!this.materia.trim()) {
       this.mensaje = 'Ingrese la materia'
-      return
+      return false
     }
+    return true
+  }
+
+  private iniciarRevision(): void {
     this.mensaje = 'Revisando.....'
     this.revision = null
+  }
 
-    this.gS.revisarCuaderno(this.materia, this.imagenBase64).subscribe({
+  private obtenerRevision(): void {
+    const imagen = this.imagenBase64
+    if (!imagen) return
+    this.gS.revisarCuaderno(this.materia, imagen).subscribe({
       next: data => {
         try {
           this.revision = this.gS.leerJson(data)
