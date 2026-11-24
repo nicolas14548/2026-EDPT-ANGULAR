@@ -1,0 +1,122 @@
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { Groqservice } from '../../../services/groqservice';
+import { Ejercicioservice } from '../../../services/ejercicioservice';
+import { Loginservice } from '../../../services/loginservice';
+import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
+import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
+
+@Component({
+  selector: 'app-ejiacomponent',
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  templateUrl: './ejiacomponent.html',
+  styleUrl: './ejiacomponent.css',
+})
+export class Ejiacomponent {
+  materia: string = ''
+  tema: string = ''
+  nivel: number = 1
+  cantidad: number = 3
+  imagenBase64: string | null = null
+  ejercicios: EjercicioIADTO[] = []
+  guardados: boolean[] = []
+  mensaje: string = ''
+  analisis: any = null
+  materias: string[] = [
+    'Matemática',
+    'Comunicación',
+    'Inglés',
+    'Personal Social',
+    'Ciencia y Tecnología',
+    'Arte y Cultura',
+    'Educación Física',
+    'Educación Religiosa',
+    'Ciencias Sociales',
+    'Desarrollo Personal, Ciudadanía y Cívica',
+    'Educación para el Trabajo'
+  ]
+
+  constructor(
+    private gS: Groqservice,
+    private eS: Ejercicioservice,
+    private lS: Loginservice,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  onFileSelected(event: Event) {
+    const archivo = (event.target as HTMLInputElement).files?.[0]
+    if (!archivo) return
+    this.gS.leerImagen(archivo, base64 => {
+      this.imagenBase64 = base64
+      this.cdr.detectChanges()
+    })
+  }
+
+  generar() {
+    if (!this.imagenBase64) {
+      this.mensaje = 'Suba la foto de la página del libro'
+      return
+    }
+    if (!this.materia || !this.tema.trim()) {
+      this.mensaje = 'Seleccione la materia e ingrese el tema'
+      return
+    }
+    this.mensaje = 'Generando.....'
+    this.ejercicios = []
+    this.guardados = []
+    this.analisis = null
+
+    this.gS.ejerciciosDesdeLibro(
+      this.materia, this.tema, Number(this.nivel), Number(this.cantidad), this.imagenBase64
+    ).subscribe({
+      next: data => {
+        try {
+          const resultado = this.gS.leerJson(data)
+          this.ejercicios = resultado.ejercicios ?? []
+          this.analisis = resultado.analisis ?? null
+          this.mensaje = ''
+        } catch (err) {
+          console.error('JSON inválido', err)
+          this.mensaje = 'La IA no devolvió un formato válido. Intente de nuevo.'
+        }
+        this.cdr.detectChanges()
+      },
+      error: err => {
+        console.error('Error al llamar a Groq', err)
+        this.mensaje = 'No se pudo generar los ejercicios'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+
+  guardar(e: EjercicioIADTO, i: number) {
+    const dto: EjercicioInsertDTO = {
+      id: 0,
+      materia: this.materia,
+      tema: this.tema,
+      enunciado: e.enunciado,
+      contenidoJson: JSON.stringify({ pasos: e.pasos, imagen: this.imagenBase64 }),
+      respuestaCorrecta: e.respuestaCorrecta,
+      nivelDificultad: Number(this.nivel),
+      generadoPorIa: true,
+      idCreadoPor: this.lS.getUserId(),
+      idActualizadoPor: null,
+      estado: 'ACTIVO'
+    }
+    this.eS.insertEjercicio(dto).subscribe({
+      next: () => {
+        this.guardados[i] = true
+        this.cdr.detectChanges()
+      },
+      error: err => {
+        console.error(err)
+        this.mensaje = err?.error?.message ?? 'Error al guardar el ejercicio'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+}

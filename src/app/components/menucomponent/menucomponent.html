@@ -4,6 +4,7 @@
       <mat-icon>home</mat-icon>
     </button>
 
+    @if (esAdmin) {
     <button matButton [matMenuTriggerFor]="menuRol" style="color: aliceblue;">Rol</button>
     <mat-menu #menuRol="matMenu">
       <button mat-menu-item routerLink="/rol/listar">Listar</button>
@@ -16,20 +17,36 @@
       <button mat-menu-item routerLink="/usuario/insertar">Insertar</button>
       <button mat-menu-item routerLink="/usuario/cantidades">Cantidades</button>
     </mat-menu>
+    }
 
     <button matButton [matMenuTriggerFor]="menuEjercicio" style="color: aliceblue;">Ejercicio</button>
     <mat-menu #menuEjercicio="matMenu">
+      @if (esDocente) {
       <button mat-menu-item routerLink="/ejercicio/listar">Listar</button>
       <button mat-menu-item routerLink="/ejercicio/insertar">Insertar</button>
+      <button mat-menu-item routerLink="/ejercicio/generar-ia">Generar con IA</button>
+      }
+      @if (esEstudiante) {
+      <button mat-menu-item routerLink="/ejercicio/revisar">Revisar mi ejercicio</button>
+      }
     </mat-menu>
 
     <button matButton [matMenuTriggerFor]="menuEvaluacion" style="color: aliceblue;">Evaluación</button>
     <mat-menu #menuEvaluacion="matMenu">
+      @if (esDocente) {
       <button mat-menu-item routerLink="/evaluacion/listar">Listar</button>
       <button mat-menu-item routerLink="/evaluacion/insertar">Insertar</button>
-      <button mat-menu-item routerLink="/evaluacion/buscar">Buscar</button>
       <button mat-menu-item routerLink="/evaluacion/cantidades">Cantidades</button>
+      }
+      <button mat-menu-item routerLink="/evaluacion/buscar">{{ esDocente ? 'Buscar' : 'Mis resultados' }}</button>
+      @if (esEstudiante) {
+      <button mat-menu-item routerLink="/evaluacion/resolver">Resolver evaluación</button>
+      }
     </mat-menu>
+
+    @if (esDocente) {
+    <button matButton routerLink="/dashboard" style="color: aliceblue;">Dashboard</button>
+    }
 
     @if (username) {
     <span class="user-info">

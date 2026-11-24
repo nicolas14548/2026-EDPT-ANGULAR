@@ -1,0 +1,240 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { Ejercicioservice } from '../../../services/ejercicioservice';
+import { Evaluacionservice } from '../../../services/evaluacionservice';
+import { Groqservice } from '../../../services/groqservice';
+import { Loginservice } from '../../../services/loginservice';
+import { EjercicioDTO } from '../../../models/EjercicioDTO';
+import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
+import { EvaluacionInsertDTO } from '../../../models/EvaluacionInsertDTO';
+import { ResultadoItemDTO } from '../../../models/ResultadoItemDTO';
+
+@Component({
+  selector: 'app-evresolvercomponent',
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  templateUrl: './evresolvercomponent.html',
+  styleUrl: './evresolvercomponent.css',
+})
+export class Evresolvercomponent implements OnInit {
+  fase: string = 'inicio'
+  mensaje: string = ''
+
+  ejercicios: EjercicioDTO[] = []
+  materia: string = ''
+  tema: string = ''
+  cantidad: number = 3
+
+  idEstudiante: number = 0
+  estudianteNombre: string = ''
+
+  examen: EjercicioDTO[] = []
+  indice: number = 0
+  respuestas: string[] = []
+  fechaInicio: string = ''
+
+  resultados: ResultadoItemDTO[] = []
+  puntaje: number = 0
+  guardada: boolean = false
+
+  refuerzo: EjercicioIADTO[] = []
+  mensajeRefuerzo: string = ''
+
+  constructor(
+    private eS: Ejercicioservice,
+    private evS: Evaluacionservice,
+    private gS: Groqservice,
+    private lS: Loginservice,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  get materias(): string[] {
+    return [...new Set(this.ejercicios.filter(e => e.estado === 'ACTIVO').map(e => e.materia))]
+  }
+
+  get temas(): string[] {
+    return [...new Set(this.ejercicios
+      .filter(e => e.estado === 'ACTIVO' && e.materia === this.materia)
+      .map(e => e.tema))]
+  }
+
+  ngOnInit(): void {
+    this.idEstudiante = this.lS.getUserId() ?? 0
+    this.estudianteNombre = this.lS.getUsername()
+
+    this.eS.getEjercicio().subscribe({
+      next: data => {
+        this.ejercicios = data
+        this.cdr.detectChanges()
+      },
+      error: err => {
+        console.log(err)
+        this.mensaje = 'Error al cargar los ejercicios'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+
+  private ahora(): string {
+    const d = new Date()
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+    return d.toISOString().slice(0, 16)
+  }
+
+  leerPasos(e: EjercicioDTO): string[] {
+    try {
+      return JSON.parse(e.contenidoJson).pasos ?? []
+    } catch {
+      return []
+    }
+  }
+
+  comenzar() {
+    if (this.idEstudiante < 1) {
+      this.mensaje = 'Su sesión no tiene id de usuario. Cierre sesión e inicie de nuevo.'
+      return
+    }
+    if (!this.materia || !this.tema) {
+      this.mensaje = 'Seleccione la materia y el tema'
+      return
+    }
+    const cantidad = Math.min(5, Math.max(1, Number(this.cantidad)))
+    const disponibles = this.ejercicios.filter(e =>
+      e.estado === 'ACTIVO' && e.materia === this.materia && e.tema === this.tema)
+    if (disponibles.length === 0) {
+      this.mensaje = 'No hay ejercicios disponibles para esa materia y tema'
+      return
+    }
+    this.examen = disponibles.slice(0, cantidad)
+    this.respuestas = this.examen.map(() => '')
+    this.indice = 0
+    this.fechaInicio = this.ahora()
+    this.mensaje = ''
+    this.fase = 'resolviendo'
+  }
+
+  siguiente() {
+    if (this.indice < this.examen.length - 1) this.indice++
+  }
+
+  anterior() {
+    if (this.indice > 0) this.indice--
+  }
+
+  finalizar() {
+    this.fase = 'calificando'
+    this.mensaje = ''
+    this.resultados = this.examen.map((e, i) => {
+      const r = new ResultadoItemDTO()
+      r.idEjercicio = e.id
+      r.enunciado = e.enunciado
+      r.pasos = this.leerPasos(e)
+      r.respuesta = this.respuestas[i]
+      return r
+    })
+
+    const texto = this.resultados.map((r, i) =>
+      `Ejercicio ${i + 1}: ${r.enunciado}\nSolución de referencia: ${r.pasos.join(' ')}\nRespuesta del estudiante: ${r.respuesta}`
+    ).join('\n\n')
+
+    this.gS.calificarTodo(texto).subscribe({
+      next: data => {
+        try {
+          const lista = this.gS.leerJson(data).resultados ?? []
+          this.resultados = this.resultados.map((r, i) => {
+            r.correcta = lista[i]?.correcta === true
+            r.comentario = lista[i]?.comentario ?? ''
+            return r
+          })
+        } catch {
+          this.mensaje = 'La IA no devolvió un formato válido. Intente finalizar de nuevo.'
+          this.fase = 'resolviendo'
+          this.cdr.detectChanges()
+          return
+        }
+        this.guardarEvaluacion()
+      },
+      error: err => {
+        console.error(err)
+        this.mensaje = 'No se pudo calificar. Intente finalizar de nuevo.'
+        this.fase = 'resolviendo'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+
+  guardarEvaluacion() {
+    const correctas = this.resultados.filter(r => r.correcta).length
+    this.puntaje = Math.round((correctas / this.resultados.length) * 20)
+
+    const dto: EvaluacionInsertDTO = {
+      id: 0,
+      idEstudiante: this.idEstudiante,
+      tipo: 'PRACTICA',
+      estado: 'FINALIZADA',
+      totalEjercicios: this.resultados.length,
+      fechaInicio: this.fechaInicio,
+      fechaFin: this.ahora(),
+      puntaje: this.puntaje,
+      respuestas: JSON.stringify(this.resultados.map(r => [r.idEjercicio, r.correcta ? 1 : 0])),
+      idCreadoPor: this.lS.getUserId(),
+      idActualizadoPor: null
+    }
+
+    this.evS.insertEvaluacion(dto).subscribe({
+      next: () => {
+        this.guardada = true
+        this.fase = 'resultado'
+        this.cdr.detectChanges()
+      },
+      error: err => {
+        console.error(err)
+        this.mensaje = err?.error?.message ?? 'No se pudo guardar la evaluación'
+        this.fase = 'resultado'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+
+  reforzar() {
+    let nivel = this.examen[0].nivelDificultad
+    if (this.puntaje >= 16) nivel++
+    if (this.puntaje < 11) nivel--
+    nivel = Math.min(5, Math.max(1, nivel))
+
+    const fallados = this.resultados.filter(r => !r.correcta).map(r => r.enunciado).join(' | ')
+
+    this.mensajeRefuerzo = 'Generando.....'
+    this.refuerzo = []
+    this.gS.generarRefuerzo(this.materia, this.tema, nivel, 3, fallados).subscribe({
+      next: data => {
+        try {
+          this.refuerzo = this.gS.leerJson(data).ejercicios ?? []
+          this.mensajeRefuerzo = ''
+        } catch {
+          this.mensajeRefuerzo = 'La IA no devolvió un formato válido. Intente de nuevo.'
+        }
+        this.cdr.detectChanges()
+      },
+      error: err => {
+        console.error(err)
+        this.mensajeRefuerzo = 'No se pudo generar el refuerzo'
+        this.cdr.detectChanges()
+      }
+    })
+  }
+
+  reiniciar() {
+    this.fase = 'inicio'
+    this.mensaje = ''
+    this.materia = ''
+    this.tema = ''
+    this.resultados = []
+    this.refuerzo = []
+    this.mensajeRefuerzo = ''
+    this.guardada = false
+  }
+}

@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { Menucomponent } from '../menucomponent/menucomponent';
+import { Loginservice } from '../../services/loginservice';
 
 @Component({
   selector: 'app-homecomponent',
@@ -12,6 +13,13 @@ import { Menucomponent } from '../menucomponent/menucomponent';
 export class Homecomponent {
   readonly correo = 'tu.correo@ejemplo.com';
 
+    private readonly login = inject(Loginservice);
+
+  get rutaInicio(): string {
+    if (this.login.hasAnyRole(['ESTUDIANTE'])) return '/evaluacion/resolver';
+    if (this.login.hasAnyRole(['DOCENTE'])) return '/ejercicio/generar-ia';
+    return '/ejercicio/listar';
+  }
   estudiantes = [
     {
       titulo: 'PRACTICA EJERCICIOS POR TEMA',

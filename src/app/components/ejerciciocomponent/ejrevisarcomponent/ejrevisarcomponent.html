@@ -1,0 +1,58 @@
+<div class="container">
+    <h2>Revisar mi ejercicio</h2>
+
+    <form (ngSubmit)="revisar()">
+        <p>Foto de tu ejercicio del cuaderno:</p>
+        <input type="file" accept="image/*" (change)="onFileSelected($event)">
+        @if (imagenBase64) {
+        <img [src]="imagenBase64" alt="Vista previa" class="vista">
+        }
+
+        <mat-form-field class="example-full-width">
+            <mat-label>Materia</mat-label>
+            <input matInput type="text" [(ngModel)]="materia" name="materia">
+        </mat-form-field>
+
+        <button matButton type="submit">Revisar</button>
+    </form>
+
+    @if (mensaje) {
+    <p class="mensaje">{{ mensaje }}</p>
+    }
+
+    @if (revision) {
+    <div>
+        <h3>Ejercicio detectado</h3>
+        <p>{{ revision.ejercicioDetectado }}</p>
+
+        @if (revision.esCorrecto) {
+        <p class="ok">¡Tu resolución es correcta!</p>
+        } @else {
+        <p class="error">Se encontró un error: {{ revision.errorEncontrado }}</p>
+        }
+
+        <h4>Explicación paso a paso</h4>
+        <ol>
+            @for (p of revision.explicacion; track $index) {
+            <li>{{ p }}</li>
+            }
+        </ol>
+
+        <h3>Practica con ejercicios similares</h3>
+        @for (e of revision.ejerciciosSimilares; track $index; let i = $index) {
+        <div class="ejercicio">
+            <h4>Ejercicio {{ i + 1 }}</h4>
+            <p>{{ e.enunciado }}</p>
+
+            <p>Solución paso a paso:</p>
+            <ol>
+                @for (p of e.pasos; track $index) {
+                <li>{{ p }}</li>
+                }
+            </ol>
+            <p><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
+        </div>
+        }
+    </div>
+    }
+</div>

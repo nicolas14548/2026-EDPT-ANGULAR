@@ -2,7 +2,7 @@
 :host {
     display: block;
     padding: 25px;
-    font-family: Arial, sans-serif;
+    font-family: 'Poppins', Arial, sans-serif;
     background-color: #F5F5F5;
     min-height: 80vh;
     box-sizing: border-box;
@@ -167,3 +167,6 @@ tr[mat-row]:hover {
   background-color: #ffebee;
 
 }
+.detalle { border: 1px solid #ccc; border-radius: 6px; padding: 12px 16px; margin: 20px 0; }
+.etiqueta-ia { background: #e3f2fd; color: #0d47a1; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.imagen-detalle { display: block; max-width: 300px; margin: 10px 0; border: 1px solid #ccc; }

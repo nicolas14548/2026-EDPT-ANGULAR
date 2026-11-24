@@ -34,6 +34,14 @@ export class Menucomponent {
     return this.loginService.hasAnyRole(['ADMIN']);
   }
 
+  get esDocente(): boolean {
+    return this.loginService.hasAnyRole(['ADMIN', 'DOCENTE']);
+  }
+
+  get esEstudiante(): boolean {
+    return this.loginService.hasAnyRole(['ESTUDIANTE', 'ADMIN']);
+  }
+
   cerrarSesion(): void {
     this.loginService.logout();
     void this.router.navigateByUrl('/login', { replaceUrl: true });

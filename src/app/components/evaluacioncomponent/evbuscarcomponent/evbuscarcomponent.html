@@ -1,5 +1,8 @@
 <div class="container">
 
+    @if (esEstudiante) {
+    <h2>Mis resultados</h2>
+    } @else {
     <h2>Buscar Evaluaciones por Estudiante</h2>
 
     <mat-form-field appearance="outline">
@@ -17,6 +20,7 @@
     <button mat-raised-button color="primary" (click)="buscarPorEstudiante()">
         Buscar
     </button>
+    }
 
     @if (mensaje) {
     <p>{{ mensaje }}</p>
@@ -28,30 +32,32 @@
 
         <ng-container matColumnDef="c1">
             <th mat-header-cell *matHeaderCellDef>ID</th>
-            <td mat-cell *matCellDef="let element">
-                {{element.id}}
-            </td>
+            <td mat-cell *matCellDef="let element">{{element.id}}</td>
         </ng-container>
 
         <ng-container matColumnDef="c2">
             <th mat-header-cell *matHeaderCellDef>Estado</th>
-            <td mat-cell *matCellDef="let element">
-                {{element.estado}}
-            </td>
+            <td mat-cell *matCellDef="let element">{{element.estado}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="c5">
+            <th mat-header-cell *matHeaderCellDef>Puntaje</th>
+            <td mat-cell *matCellDef="let element">{{ element.puntaje ?? '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="c6">
+            <th mat-header-cell *matHeaderCellDef>Ejercicios</th>
+            <td mat-cell *matCellDef="let element">{{ element.totalEjercicios }}</td>
         </ng-container>
 
         <ng-container matColumnDef="c3">
             <th mat-header-cell *matHeaderCellDef>Inicio</th>
-            <td mat-cell *matCellDef="let element">
-                {{element.fechaInicio | date:'dd/MM/yyyy HH:mm'}}
-            </td>
+            <td mat-cell *matCellDef="let element">{{element.fechaInicio | date:'dd/MM/yyyy HH:mm'}}</td>
         </ng-container>
 
         <ng-container matColumnDef="c4">
             <th mat-header-cell *matHeaderCellDef>Fin</th>
-            <td mat-cell *matCellDef="let element">
-                {{element.fechaFin | date:'dd/MM/yyyy HH:mm'}}
-            </td>
+            <td mat-cell *matCellDef="let element">{{element.fechaFin | date:'dd/MM/yyyy HH:mm'}}</td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

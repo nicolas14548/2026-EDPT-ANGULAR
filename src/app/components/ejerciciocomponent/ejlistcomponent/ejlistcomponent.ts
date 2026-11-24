@@ -19,9 +19,13 @@ export class Ejlistcomponent implements OnInit {
 
   esAdmin = inject(Loginservice).hasAnyRole(['ADMIN'])
 
-  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C9', 'C10', 'C11', 'C12', 'C7', 'C8']
+  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C9', 'C10', 'C11', 'C12', 'C7', 'C8', 'C13']
   dataSource: EjercicioDTO[] = []
   mensaje: string = ''
+
+  seleccionado: EjercicioDTO | null = null
+  pasos: string[] = []
+  imagen: string | null = null
 
   constructor(private cS: Ejercicioservice,
     private cdr: ChangeDetectorRef
@@ -77,5 +81,22 @@ export class Ejlistcomponent implements OnInit {
         this.cdr.detectChanges()
       }
     })
+  }
+
+  verDetalle(e: EjercicioDTO): void {
+    this.seleccionado = e
+    this.pasos = []
+    this.imagen = null
+    try {
+      const contenido = JSON.parse(e.contenidoJson)
+      this.pasos = contenido.pasos ?? []
+      this.imagen = contenido.imagen ?? null
+    } catch (err) {
+      // ejercicios creados a mano no tienen JSON: se muestran sin pasos
+    }
+  }
+
+  cerrarDetalle(): void {
+    this.seleccionado = null
   }
 }

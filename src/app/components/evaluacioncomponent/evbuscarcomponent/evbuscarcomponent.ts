@@ -3,6 +3,7 @@ import { EvaluacionDTO } from '../../../models/EvaluacionDTO';
 import { UsuarioDTO } from '../../../models/UsuarioDTO';
 import { Evaluacionservice } from '../../../services/evaluacionservice';
 import { Usuarioservice } from '../../../services/usuarioservice';
+import { Loginservice } from '../../../services/loginservice';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,21 +26,37 @@ export class Evbuscarcomponent implements OnInit {
 
   dataSource: EvaluacionDTO[] = [];
 
-  displayedColumns: string[] = ['c1', 'c2', 'c3', 'c4'];
+  displayedColumns: string[] = ['c1', 'c2', 'c5', 'c6', 'c3', 'c4'];
 
   estudiantes: UsuarioDTO[] = [];
 
   estudianteSeleccionado: number | null = null;
+
+  esEstudiante: boolean = false;
 
   mensaje: string = '';
 
   constructor(
     private cS: Evaluacionservice,
     private uS: Usuarioservice,
+    private lS: Loginservice,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.esEstudiante = this.lS.hasAnyRole(['ESTUDIANTE']);
+
+    // Si es estudiante: carga directamente su propio historial
+    if (this.esEstudiante) {
+      this.estudianteSeleccionado = this.lS.getUserId();
+      if (!this.estudianteSeleccionado) {
+        this.mensaje = 'No se pudo identificar su usuario. Cierre sesión e inicie de nuevo.';
+        return;
+      }
+      this.buscarPorEstudiante();
+      return;
+    }
+
     this.uS.getUsuario().subscribe({
       next: (data) => {
         this.estudiantes = data;

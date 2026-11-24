@@ -76,11 +76,47 @@
         <th mat-header-cell *matHeaderCellDef>Actualizado por</th>
         <td mat-cell *matCellDef="let element">{{ nombreUsuario(element.idActualizadoPor) }}</td>
       </ng-container>
+            <ng-container matColumnDef="C13">
+        <th mat-header-cell *matHeaderCellDef>Detalle</th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-button class="a" (click)="verDetalle(element)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+        </td>
+      </ng-container>
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
     }@else {
     <p>No hay ejercicios disponibles.</p>
+    }
+        @if (seleccionado) {
+    <div class="detalle">
+      <h3>Ejercicio #{{ seleccionado.id }} - {{ seleccionado.materia }} / {{ seleccionado.tema }}</h3>
+
+      @if (seleccionado.generadoPorIa) {
+      <span class="etiqueta-ia">Generado con IA</span>
+      }
+
+      <p>{{ seleccionado.enunciado }}</p>
+
+      @if (imagen) {
+      <img [src]="imagen" alt="Imagen del ejercicio" class="imagen-detalle">
+      }
+
+      @if (pasos.length > 0) {
+      <h4>Solución paso a paso</h4>
+      <ol>
+        @for (p of pasos; track $index) {
+        <li>{{ p }}</li>
+        }
+      </ol>
+      } @else {
+      <p>Este ejercicio no tiene pasos registrados.</p>
+      }
+
+      <button (click)="cerrarDetalle()">Cerrar</button>
+    </div>
     }
     @if(mensaje){
     <p>{{mensaje}}</p>

@@ -2,7 +2,7 @@
 :host {
     display: block;
     padding: 25px;
-    font-family: Arial, sans-serif;
+    font-family: 'Poppins', Arial, sans-serif;
     background-color: #F5F5F5;
     min-height: 80vh;
     box-sizing: border-box;

@@ -1,0 +1,90 @@
+:host {
+    display: block;
+    max-width: 650px;
+    margin: 35px auto;
+    padding: 25px 30px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+    font-family: 'Poppins', Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+h2,
+h3,
+h4,
+h5 {
+    color: #1F2A37;
+}
+
+h2 {
+    text-align: center;
+    color: #D71920;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 15px 0;
+}
+
+mat-form-field {
+    width: 100%;
+    margin: 0;
+}
+
+.container p {
+    color: #1F2A37;
+}
+
+.ejercicio p {
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    min-height: 42px;
+    margin: 5px 0 0 0;
+    background-color: #D71920;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+button:hover {
+    background-color: #D71920;
+    box-shadow: 0 4px 10px #D71920;
+}
+
+button:disabled {
+    background: #BFC4CA;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.progreso { font-weight: 700; color: #D71920; }
+.mensaje { margin: 12px 0; padding: 10px; text-align: center; background: #F5F5F5; color: #D71920; border-radius: 6px; font-weight: 600; }
+.ok { color: #1f7a43; font-weight: 700; }
+.error { color: #b00020; font-weight: 700; }
+
+.ejercicio {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    background: #ffffff;
+}
+
+@media (max-width: 600px) {
+    :host {
+        margin: 15px;
+        padding: 20px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}

@@ -21,9 +21,12 @@ import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { Accesodenegadocomponent } from './components/accesodenegadocomponent/accesodenegadocomponent';
 import { Evbuscarcomponent } from './components/evaluacioncomponent/evbuscarcomponent/evbuscarcomponent';
-
+import { Ejiacomponent } from './components/ejerciciocomponent/ejiacomponent/ejiacomponent';
+import { Ejrevisarcomponent } from './components/ejerciciocomponent/ejrevisarcomponent/ejrevisarcomponent';
 import { Ucantidadcomponent } from './components/usuariocomponent/ucantidadcomponent/ucantidadcomponent';
 import { Evcantidadcomponent } from './components/evaluacioncomponent/evcantidadcomponent/evcantidadcomponent';
+import { Evresolvercomponent } from './components/evaluacioncomponent/evresolvercomponent/evresolvercomponent';
+import { Evdashboardcomponent } from './components/evaluacioncomponent/evdashboardcomponent/evdashboardcomponent';
 
 export const routes: Routes = [
   {
@@ -41,6 +44,13 @@ export const routes: Routes = [
     path: 'inicio',
     component: Homecomponent,
     canActivate: [authGuard],
+  },
+
+  {
+    path: 'dashboard',
+    component: Evdashboardcomponent,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'DOCENTE'] },
   },
 
   {
@@ -123,6 +133,18 @@ export const routes: Routes = [
         path: 'insertar',
         component: Ejinsertcomponent,
       },
+            {
+        path: 'generar-ia',
+        component: Ejiacomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
+      },
+      {
+        path: 'revisar',
+        component: Ejrevisarcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ESTUDIANTE', 'ADMIN'] },
+      },
     ],
   },
 
@@ -146,6 +168,12 @@ export const routes: Routes = [
       {
         path: 'buscar',
         component: Evbuscarcomponent
+      },
+      {
+        path: 'resolver',
+        component: Evresolvercomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ESTUDIANTE', 'ADMIN'] },
       },
       {
         path: 'listar',

@@ -26,6 +26,7 @@ export class Loginservice {
           sessionStorage.setItem('token', response.token);
           sessionStorage.setItem('username', response.username ?? '');
           sessionStorage.setItem('roles', JSON.stringify(response.roles ?? []));
+          sessionStorage.setItem('idUsuario', String(response.id ?? ''));
         }
       })
     );
@@ -59,6 +60,14 @@ export class Loginservice {
     }
 
     return sessionStorage.getItem('username') ?? '';
+  }
+
+  getUserId(): number | null {
+    if (!this.isBrowser || !this.isAuthenticated()) {
+      return null;
+    }
+    const valor = sessionStorage.getItem('idUsuario');
+    return valor ? Number(valor) : null;
   }
 
   getRoles(): string[] {
@@ -99,6 +108,7 @@ export class Loginservice {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('username');
       sessionStorage.removeItem('roles');
+      sessionStorage.removeItem('idUsuario');
     }
   }
 
