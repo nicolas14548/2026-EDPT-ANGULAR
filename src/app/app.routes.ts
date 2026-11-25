@@ -40,21 +40,20 @@ export const routes: Routes = [
 
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'inicio',
     pathMatch: 'full',
   },
 
   {
     path: 'inicio',
     component: Homecomponent,
-    canActivate: [authGuard],
   },
 
   {
     path: 'dashboard',
     component: Evdashboardcomponent,
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'DOCENTE'] },
+    data: { roles: ['ADMIN', 'DOCENTE', 'APODERADO'] },
   },
 
   {
@@ -154,14 +153,20 @@ export const routes: Routes = [
       }, {
         path: 'editar/:id',
         component: Ejupdatecomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
       {
         path: 'listar',
         component: Ejlistcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
       {
         path: 'insertar',
         component: Ejinsertcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
             {
         path: 'generar-ia',
@@ -186,6 +191,8 @@ export const routes: Routes = [
       {
         path: 'cantidades',
         component: Evcantidadcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
       {
         path: '',
@@ -194,10 +201,14 @@ export const routes: Routes = [
       }, {
         path: 'editar/:id',
         component: Evupdatecomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
       {
         path: 'buscar',
-        component: Evbuscarcomponent
+        component: Evbuscarcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE', 'ESTUDIANTE'] },
       },
       {
         path: 'resolver',
@@ -208,10 +219,14 @@ export const routes: Routes = [
       {
         path: 'listar',
         component: Evlistcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
       {
         path: 'insertar',
         component: Evinsertcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE'] },
       },
     ],
   },

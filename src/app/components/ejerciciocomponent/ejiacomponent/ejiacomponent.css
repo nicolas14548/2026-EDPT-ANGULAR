@@ -1,27 +1,30 @@
 :host {
     display: block;
-    max-width: 650px;
+    max-width: 680px;
     margin: 35px auto;
     padding: 25px 30px;
-    background-color: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
     font-family: 'Poppins', Arial, sans-serif;
+    color: #1F2A37;
     box-sizing: border-box;
 }
 
 h2 {
     text-align: center;
     color: #D71920;
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 700;
-    margin: 0 0 15px 0;
+    margin: 0 0 24px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #D71920;
 }
 
 form {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 6px;
 }
 
 mat-form-field {
@@ -32,64 +35,134 @@ mat-form-field {
 form p {
     color: #1F2A37;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     margin: 10px 0;
+}
+
+.selector-archivo::file-selector-button {
+    min-height: 44px;
+    margin-right: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background-color: #D71920;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.selector-archivo::file-selector-button:hover {
+    background-color: #A8141A;
 }
 
 .vista {
     display: block;
     max-width: 250px;
     margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
 }
 
 button[type="submit"] {
     width: 100%;
-    min-height: 42px;
-    margin: 5px 0 0 0;
+    min-height: 44px;
+    margin-top: 8px;
     background-color: #D71920;
-    color: white;
+    color: #FFFFFF;
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 700;
     border-radius: 8px;
+    cursor: pointer;
 }
 
 button[type="submit"]:hover {
-    background-color: #D71920;
-    box-shadow: 0 4px 10px #D71920;
+    background-color: #A8141A;
 }
 
 .mensaje,
-.ok,
-.error {
+.ok {
     margin: 12px 0 0;
     padding: 10px;
     text-align: center;
-    border-radius: 6px;
-    font-weight: 600;
-}
-
-.mensaje { color: #D71920; background: #F5F5F5; }
-.ok { color: #1f7a43; background: #edf8f1; }
-.error { color: #b00020; background: #fdecef; }
-
-.ejercicio {
-    border: 1px solid #E5E7EB;
     border-radius: 8px;
-    padding: 14px 16px;
-    margin: 16px 0;
-    background: #ffffff;
+    font-weight: 700;
 }
 
-.ejercicio h3,
-.ejercicio h4,
-.ejercicio p {
+.mensaje {
+    color: #D71920;
+    background: #F5F5F5;
+}
+
+.ok {
     color: #1F2A37;
+    background: #E5E7EB;
 }
 
-.ejercicio button {
-    padding: 8px 20px;
+.analisis {
+    background: #F5F5F5;
+    border-left: 6px solid #D71920;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+}
+
+.analisis p {
+    color: #1F2A37;
+    font-weight: 400;
+    margin: 4px 0;
+}
+
+/* Tarjeta de ejercicio (mat-card) */
+mat-card.tarjeta {
+    margin: 18px 0;
+    background-color: #FFFFFF;
+    background-image: repeating-linear-gradient(transparent 0 27px, #E5E7EB 27px 28px);
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
+}
+
+mat-card.tarjeta mat-card-title {
+    color: #D71920;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+mat-card.tarjeta h4 {
+    color: #1F2A37;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 12px 0 6px;
+}
+
+.enunciado,
+.respuesta,
+.paso-texto {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 28px;
+    color: #1F2A37;
+    margin: 8px 0;
+}
+
+mat-card.tarjeta mat-card-actions button {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+mat-card.tarjeta mat-card-actions button:hover {
+    background-color: #A8141A;
+}
+
+/* Pasos (mat-stepper): fondo transparente para que se vea la hoja */
+.pasos {
+    background: transparent;
+    margin: 4px 0;
 }
 
 @media (max-width: 600px) {

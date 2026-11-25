@@ -13,12 +13,20 @@ import { Loginservice } from '../../services/loginservice';
 export class Homecomponent {
   readonly correo = 'tu.correo@ejemplo.com';
 
-    private readonly login = inject(Loginservice);
+  private readonly login = inject(Loginservice);
+
+  get puedeEmpezar(): boolean {
+    return !this.login.isAuthenticated() ||
+      this.login.hasAnyRole(['ADMIN', 'DOCENTE', 'ESTUDIANTE', 'APODERADO']);
+  }
 
   get rutaInicio(): string {
+    if (!this.login.isAuthenticated()) return '/login';
     if (this.login.hasAnyRole(['ESTUDIANTE'])) return '/evaluacion/resolver';
     if (this.login.hasAnyRole(['DOCENTE'])) return '/ejercicio/generar-ia';
-    return '/ejercicio/listar';
+    if (this.login.hasAnyRole(['APODERADO'])) return '/dashboard';
+    if (this.login.hasAnyRole(['ADMIN'])) return '/ejercicio/listar';
+    return '/acceso-denegado';
   }
   estudiantes = [
     {

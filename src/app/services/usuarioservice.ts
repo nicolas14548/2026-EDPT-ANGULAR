@@ -18,6 +18,10 @@ export class Usuarioservice {
     return this.http.get<UsuarioDTO[]>(this.apiURL);
   }
 
+  getMe(): Observable<UsuarioDTO> {
+    return this.http.get<UsuarioDTO>(`${this.apiURL}/me`);
+  }
+
   deleteUsuario(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiURL}/${id}`);
   }

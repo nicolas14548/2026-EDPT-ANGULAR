@@ -54,29 +54,12 @@
 
         <td mat-cell *matCellDef="let element">
 
-          <button mat-button  class="a" [routerLink]="['/ejercicio/editar', element.id]">
+          <button mat-button class="a" [routerLink]="['/ejercicio/editar', element.id]">
             <mat-icon>edit</mat-icon>
           </button>
         </td>
       </ng-container>
-      <ng-container matColumnDef="C9">
-        <th mat-header-cell *matHeaderCellDef>Creado en</th>
-        <td mat-cell *matCellDef="let element">{{ element.createdAt ? (element.createdAt | date:'dd/MM/yyyy HH:mm') : 'Sin dato' }}</td>
-      </ng-container>
-      <ng-container matColumnDef="C10">
-        <th mat-header-cell *matHeaderCellDef>Actualizado en</th>
-        <td mat-cell *matCellDef="let element">{{ element.updatedAt ? (element.updatedAt | date:'dd/MM/yyyy HH:mm') : 'Sin cambios' }}</td>
-      </ng-container>
-      <ng-container matColumnDef="C11">
-        <th mat-header-cell *matHeaderCellDef>Creado por</th>
-        <td mat-cell *matCellDef="let element">{{ nombreUsuario(element.idCreadoPor) }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="C12">
-        <th mat-header-cell *matHeaderCellDef>Actualizado por</th>
-        <td mat-cell *matCellDef="let element">{{ nombreUsuario(element.idActualizadoPor) }}</td>
-      </ng-container>
-            <ng-container matColumnDef="C13">
+      <ng-container matColumnDef="C13">
         <th mat-header-cell *matHeaderCellDef>Detalle</th>
         <td mat-cell *matCellDef="let element">
           <button mat-button class="a" (click)="verDetalle(element)">
@@ -88,38 +71,50 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
     }@else {
-    <p>No hay ejercicios disponibles.</p>
+    <p class="mensaje">No hay ejercicios disponibles.</p>
     }
-        @if (seleccionado) {
-    <div class="detalle">
-      <h3>Ejercicio #{{ seleccionado.id }} - {{ seleccionado.materia }} / {{ seleccionado.tema }}</h3>
 
-      @if (seleccionado.generadoPorIa) {
-      <span class="etiqueta-ia">Generado con IA</span>
-      }
+    @if (seleccionado) {
+    <mat-card class="detalle">
+      <mat-card-header>
+        <mat-card-title>Ejercicio #{{ seleccionado.id }} - {{ seleccionado.materia }} / {{ seleccionado.tema }}</mat-card-title>
+      </mat-card-header>
 
-      <p>{{ seleccionado.enunciado }}</p>
-
-      @if (imagen) {
-      <img [src]="imagen" alt="Imagen del ejercicio" class="imagen-detalle">
-      }
-
-      @if (pasos.length > 0) {
-      <h4>Solución paso a paso</h4>
-      <ol>
-        @for (p of pasos; track $index) {
-        <li>{{ p }}</li>
+      <mat-card-content>
+        @if (seleccionado.generadoPorIa) {
+        <span class="etiqueta-ia">Generado con IA</span>
         }
-      </ol>
-      } @else {
-      <p>Este ejercicio no tiene pasos registrados.</p>
-      }
 
-      <button (click)="cerrarDetalle()">Cerrar</button>
-    </div>
+        <p class="enunciado">{{ seleccionado.enunciado }}</p>
+
+        @if (imagen) {
+        <div class="contenedor-imagen">
+          <img [src]="imagen" alt="Imagen del ejercicio" class="imagen-detalle">
+        </div>
+        }
+
+        @if (pasos.length > 0) {
+        <h4>Solución paso a paso</h4>
+        <mat-stepper orientation="vertical" class="pasos">
+          @for (p of pasos; track $index) {
+          <mat-step [label]="titulo(p)">
+            <p class="paso-texto">{{ texto(p) }}</p>
+          </mat-step>
+          }
+        </mat-stepper>
+        } @else {
+        <p class="aviso">Este ejercicio no tiene pasos registrados.</p>
+        }
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button matButton type="button" (click)="cerrarDetalle()">Cerrar</button>
+      </mat-card-actions>
+    </mat-card>
     }
+
     @if(mensaje){
-    <p>{{mensaje}}</p>
+    <p class="mensaje">{{mensaje}}</p>
     }
   </div>
 </div>

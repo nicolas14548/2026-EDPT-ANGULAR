@@ -3,7 +3,7 @@
 
     <form (ngSubmit)="revisarEjercicio()">
         <p>Foto de tu ejercicio del cuaderno (opcional si lo describe):</p>
-        <input type="file" accept="image/*" (change)="onFileSelected($event)">
+        <input class="selector-archivo" type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
         <img [src]="imagenBase64" alt="Vista previa" class="vista">
         }
@@ -26,38 +26,79 @@
     }
 
     @if (revision) {
-    <div>
-        <h3>Ejercicio detectado</h3>
-        <p>{{ revision.ejercicioDetectado }}</p>
+    <mat-card class="tarjeta resultado">
+        <mat-card-header>
+            <mat-card-title>Ejercicio detectado</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <p class="enunciado">{{ revision.ejercicioDetectado }}</p>
 
-        @if (revision.esCorrecto) {
-        <p class="ok">¡Tu resolución es correcta!</p>
-        } @else {
-        <p class="error">Se encontró un error: {{ revision.errorEncontrado }}</p>
-        }
-
-        <h4>Explicación paso a paso</h4>
-        <ol>
-            @for (p of revision.explicacion; track $index) {
-            <li>{{ p }}</li>
+            @if (revision.esCorrecto) {
+            <p class="ok">¡Tu resolución es correcta!</p>
+            } @else {
+            <p class="error">Se encontró un error: {{ revision.errorEncontrado }}</p>
             }
-        </ol>
 
-        <h3>Practica con ejercicios similares</h3>
-        @for (e of revision.ejerciciosSimilares; track $index; let i = $index) {
-        <div class="ejercicio">
-            <h4>Ejercicio {{ i + 1 }}</h4>
-            <p>{{ e.enunciado }}</p>
-
-            <p>Solución paso a paso:</p>
-            <ol>
-                @for (p of e.pasos; track $index) {
-                <li>{{ p }}</li>
+            @if (revision.explicacion.length > 0) {
+            <h4>Explicación paso a paso</h4>
+            <mat-stepper orientation="vertical" class="pasos">
+                @for (p of revision.explicacion; track $index) {
+                <mat-step [label]="'Paso ' + ($index + 1)">
+                    <p class="paso-texto">{{ p }}</p>
+                </mat-step>
                 }
-            </ol>
-            <p><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
-        </div>
-        }
-    </div>
+            </mat-stepper>
+            }
+        </mat-card-content>
+    </mat-card>
+
+    <h3 class="titulo-seccion">Practica con ejercicios similares</h3>
+    @for (e of revision.ejerciciosSimilares; track $index; let i = $index) {
+    <mat-card class="tarjeta">
+        <mat-card-header>
+            <mat-card-title>Ejercicio {{ i + 1 }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <p class="enunciado">{{ e.enunciado }}</p>
+            <h4>Solución paso a paso</h4>
+            <mat-stepper orientation="vertical" class="pasos">
+                @for (p of e.pasos; track $index) {
+                <mat-step [label]="titulo(p)">
+                    <p class="paso-texto">{{ texto(p) }}</p>
+                </mat-step>
+                }
+            </mat-stepper>
+            <p class="respuesta"><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
+        </mat-card-content>
+    </mat-card>
+    }
+
+    <button matButton class="boton-principal" type="button" (click)="reforzar()" [disabled]="reforzando">
+        {{ reforzando ? 'Generando refuerzo...' : 'Reforzar con IA' }}
+    </button>
+
+    @if (mensajeRefuerzo) {
+    <p class="mensaje">{{ mensajeRefuerzo }}</p>
+    }
+
+    @for (e of refuerzo; track $index; let i = $index) {
+    <mat-card class="tarjeta">
+        <mat-card-header>
+            <mat-card-title>Refuerzo {{ i + 1 }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <p class="enunciado">{{ e.enunciado }}</p>
+            <h4>Solución paso a paso</h4>
+            <mat-stepper orientation="vertical" class="pasos">
+                @for (p of e.pasos; track $index) {
+                <mat-step [label]="titulo(p)">
+                    <p class="paso-texto">{{ texto(p) }}</p>
+                </mat-step>
+                }
+            </mat-stepper>
+            <p class="respuesta"><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
+        </mat-card-content>
+    </mat-card>
+    }
     }
 </div>

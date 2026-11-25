@@ -42,6 +42,10 @@ export class Menucomponent {
     return this.loginService.hasAnyRole(['ESTUDIANTE', 'ADMIN']);
   }
 
+  get esApoderado(): boolean {
+    return this.loginService.hasAnyRole(['APODERADO']);
+  }
+
   cerrarSesion(): void {
     this.loginService.logout();
     void this.router.navigateByUrl('/login', { replaceUrl: true });

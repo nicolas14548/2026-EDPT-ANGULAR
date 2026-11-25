@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { EvaluacionDTO } from '../models/EvaluacionDTO';
 import { EvaluacionInsertDTO } from '../models/EvaluacionInsertDTO';
 import { EvaluacionesPorEstudianteDTO } from '../models/EvaluacionesPorEstudianteDTO';
+import { ProgresoEstudianteDTO } from '../models/ProgresoEstudianteDTO';
 
 @Injectable({
   providedIn: 'root',
@@ -40,5 +41,9 @@ export class Evaluacionservice {
   }
   getCantidadesPorEstudiante(): Observable<EvaluacionesPorEstudianteDTO[]> {
     return this.http.get<EvaluacionesPorEstudianteDTO[]>(`${this.apiURL}/cantidades`);
+  }
+
+  getProgresoApoderado(): Observable<ProgresoEstudianteDTO[]> {
+    return this.http.get<ProgresoEstudianteDTO[]>(`${environment.base}/api/apoderados/progreso`);
   }
 }

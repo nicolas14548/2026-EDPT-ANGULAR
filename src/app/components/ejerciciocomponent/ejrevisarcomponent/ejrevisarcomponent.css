@@ -1,11 +1,12 @@
 :host {
     display: block;
-    max-width: 650px;
+    max-width: 680px;
     margin: 35px auto;
     padding: 25px 30px;
-    background-color: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
     font-family: 'Poppins', Arial, sans-serif;
     box-sizing: border-box;
 }
@@ -35,6 +36,23 @@ mat-form-field {
     margin: 0;
 }
 
+.selector-archivo::file-selector-button {
+    min-height: 44px;
+    margin-right: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background-color: #D71920;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.selector-archivo::file-selector-button:hover {
+    background-color: #A8141A;
+}
+
 form p {
     color: #1F2A37;
     font-size: 15px;
@@ -50,20 +68,22 @@ form p {
     border-radius: 6px;
 }
 
-button[type="submit"] {
+button[type="submit"],
+button.boton-principal {
     width: 100%;
-    min-height: 42px;
-    margin: 5px 0 0 0;
+    min-height: 44px;
+    margin: 8px 0 0;
     background-color: #D71920;
-    color: white;
+    color: #FFFFFF;
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 700;
     border-radius: 8px;
+    cursor: pointer;
 }
 
-button[type="submit"]:hover {
-    background-color: #D71920;
-    box-shadow: 0 4px 10px #D71920;
+button[type="submit"]:hover,
+button.boton-principal:hover:not(:disabled) {
+    background-color: #A8141A;
 }
 
 .mensaje {
@@ -78,12 +98,59 @@ button[type="submit"]:hover {
 .ok { color: #1f7a43; font-weight: 700; }
 .error { color: #b00020; font-weight: 700; }
 
-.ejercicio {
+mat-card.tarjeta {
+    margin: 18px 0;
+    background-color: #FFFFFF;
+    background-image: repeating-linear-gradient(transparent 0 27px, #E5E7EB 27px 28px);
     border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
+    color: #1F2A37;
+}
+
+mat-card.tarjeta mat-card-title {
+    color: #D71920;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'Poppins', Arial, sans-serif;
+}
+
+.titulo-seccion {
+    margin: 24px 0 10px;
+    color: #D71920;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.enunciado,
+.paso-texto,
+.respuesta {
+    margin: 8px 0;
+    color: #1F2A37;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+mat-card.tarjeta h4 {
+    margin: 12px 0 4px;
+    color: #1F2A37;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pasos {
+    margin: 4px 0;
+    background: transparent;
+}
+
+.ok,
+.error {
+    padding: 10px 12px;
     border-radius: 8px;
-    padding: 14px 16px;
-    margin: 16px 0;
-    background: #ffffff;
+    background-color: #F5F5F5;
+    color: #1F2A37;
+    font-weight: 700;
 }
 
 @media (max-width: 600px) {

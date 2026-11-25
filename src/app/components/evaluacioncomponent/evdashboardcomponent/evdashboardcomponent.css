@@ -79,6 +79,16 @@ h3 {
   margin: 0;
 }
 
+.estudiante-info {
+  margin: 4px 0 18px;
+  padding: 12px 14px;
+  border-left: 4px solid #D71920;
+  border-radius: 6px;
+  background: #F5F5F5;
+  color: #1F2A37;
+  line-height: 24px;
+}
+
 button[mat-raised-button] {
   width: 150px;
   height: 45px;

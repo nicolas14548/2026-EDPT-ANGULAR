@@ -49,24 +49,20 @@ export class Evbuscarcomponent implements OnInit {
     // Si es estudiante: carga directamente su propio historial
     if (this.esEstudiante) {
       this.estudianteSeleccionado = this.lS.getUserId();
-      this.uS.getUsuario().subscribe({
-        next: data => {
-          this.estudiantes = data
-          if (!this.estudianteSeleccionado) {
-            const correo = this.lS.getUsername().trim().toLowerCase()
-            const usuario = data.find(u => u.email.trim().toLowerCase() === correo)
-            this.estudianteSeleccionado = usuario?.id ?? null
-          }
-          if (!this.estudianteSeleccionado) {
-            this.mensaje = 'No se pudo identificar su usuario. Cierre sesión e inicie de nuevo.'
-          } else {
-            this.buscarPorEstudiante()
-          }
+      if (this.estudianteSeleccionado) {
+        this.buscarPorEstudiante()
+        return
+      }
+
+      this.uS.getMe().subscribe({
+        next: usuario => {
+          this.estudianteSeleccionado = usuario.id
+          this.buscarPorEstudiante()
           this.cdr.detectChanges()
         },
         error: err => {
-          console.error(err)
-          this.mensaje = 'No se pudo cargar la información del estudiante'
+          console.error('Error al cargar el usuario autenticado', err)
+          this.mensaje = 'No se pudo identificar su usuario. Cierre sesión e inicie de nuevo.'
           this.cdr.detectChanges()
         }
       })

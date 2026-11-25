@@ -1,119 +1,312 @@
 :host {
     display: block;
-    max-width: 650px;
-    margin: 35px auto;
-    padding: 25px 30px;
-    background-color: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+    min-height: 100vh;
+    padding: 28px 16px;
+    background-color: #F5F5F5;
     font-family: 'Poppins', Arial, sans-serif;
+    color: #1F2A37;
+    box-sizing: border-box;
+}
+
+.container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 28px 30px;
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
     box-sizing: border-box;
 }
 
 h2 {
-    text-align: center;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #D71920;
     color: #D71920;
-    font-size: 28px;
+    text-align: center;
+    font-size: 26px;
     font-weight: 700;
-    margin: 0 0 15px 0;
 }
 
-mat-form-field {
-    width: 100%;
-    margin: 0;
-}
-
-button {
-    width: 100%;
-    min-height: 42px;
-    margin: 5px 0 0 0;
-    background-color: #D71920;
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 8px;
-}
-
-button:not(:disabled) .mdc-button__label,
-button:not(:disabled) {
-    color: #ffffff;
-}
-
-button:hover {
-    background-color: #D71920;
-    box-shadow: 0 4px 10px #D71920;
-}
-
-button:disabled {
-    background: #E5E7EB;
-    color: #6B7280;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-button .mdc-button__label {
-    color: inherit;
-}
-
-.estudiante,
-.progreso,
-.mensaje,
-.ejercicio p,
 h3,
 h4,
 h5 {
     color: #1F2A37;
 }
 
+mat-form-field {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+}
+
 .estudiante {
-    text-align: center;
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: #F5F5F5;
+    color: #1F2A37;
     font-size: 15px;
     font-weight: 600;
+}
+
+button {
+    width: 100%;
+    min-height: 44px;
+    margin: 6px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button.boton-principal {
+    background-color: #D71920;
+    color: #FFFFFF;
+}
+
+button.boton-principal:hover:not(:disabled) {
+    background-color: #A8141A;
+}
+
+button.boton-secundario,
+.acciones button:not(.boton-principal) {
+    border: 1px solid #E5E7EB;
+    background-color: #F5F5F5;
+    color: #1F2A37;
+}
+
+button:disabled {
+    background-color: #E5E7EB;
+    color: #6B7280;
+    cursor: not-allowed;
+    box-shadow: none;
 }
 
 .progreso {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: #F5F5F5;
     color: #D71920;
-    font-weight: 700;
-}
-
-.mensaje {
-    margin: 10px 0 0;
-    text-align: center;
     font-size: 15px;
-    font-weight: 600;
-    color: #D71920;
-}
-
-.ok {
-    color: #1f7a43;
     font-weight: 700;
 }
 
-.error {
-    color: #b00020;
-    font-weight: 700;
+.progreso span {
+    color: #1F2A37;
+    font-weight: 400;
 }
 
 .ejercicio {
+    margin: 14px 0;
+    padding: 18px 20px;
     border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+}
+
+.tarjeta-ejercicio {
+    border-left: 4px solid #D71920;
+}
+
+.enunciado {
+    margin: 0 0 16px;
+    color: #1F2A37;
+    font-size: 16px;
+    line-height: 28px;
+}
+
+.acciones {
+    display: flex;
+    gap: 10px;
+}
+
+.acciones button {
+    flex: 1;
+}
+
+.mensaje {
+    margin: 12px 0;
+    padding: 12px 14px;
     border-radius: 8px;
-    padding: 14px 16px;
-    margin: 16px 0;
-    background: #ffffff;
+    background-color: #F5F5F5;
+    color: #D71920;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.resumen-resultado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 20px;
+    padding: 18px 20px;
+    border-left: 5px solid #D71920;
+    border-radius: 10px;
+    background-color: #F5F5F5;
+}
+
+.etiqueta-puntaje {
+    margin: 0 0 2px;
+    color: #1F2A37;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.puntaje {
+    margin: 0;
+    color: #D71920;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.puntaje span {
+    color: #1F2A37;
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.ok {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background-color: #EDF8F1;
+    color: #1F7A43;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.icono-ok {
+    margin-right: 4px;
+}
+
+.tarjeta-resultado {
+    background-image: repeating-linear-gradient(transparent 0 27px, #E5E7EB 27px 28px);
+}
+
+.cabecera-ejercicio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.cabecera-ejercicio h4 {
+    margin: 0;
+    color: #D71920;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.estado {
+    flex: 0 0 auto;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.estado.correcto {
+    background-color: #EDF8F1;
+    color: #1F7A43;
+}
+
+.estado.incorrecto {
+    background-color: #FDECEF;
+    color: #B00020;
+}
+
+.respuesta-alumno {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: #F5F5F5;
+    color: #1F2A37;
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.comentario {
+    margin: 0 0 14px;
+    padding: 11px 13px;
+    border-left: 3px solid #D71920;
+    border-radius: 0 8px 8px 0;
+    background-color: #FFFFFF;
+    color: #1F2A37;
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.tarjeta-resultado h5 {
+    margin: 16px 0 8px;
+    color: #1F2A37;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pasos-evaluacion {
+    margin: 4px 0 8px;
+    background: transparent;
+}
+
+.paso-texto {
+    margin: 8px 0;
+    color: #1F2A37;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.acciones-resultados {
+    display: grid;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.acciones-resultados button {
+    margin: 0;
+}
+
+.titulo-refuerzo {
+    margin: 26px 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #E5E7EB;
+    color: #D71920;
+    font-size: 20px;
+    font-weight: 700;
 }
 
 @media (max-width: 600px) {
     :host {
-        margin: 15px;
-        padding: 20px;
+        padding: 14px 10px;
+    }
+
+    .container {
+        padding: 20px 16px;
     }
 
     h2 {
-        font-size: 24px;
+        font-size: 23px;
     }
 
-    button {
-        width: 100%;
-        margin: 5px 0;
+    .resumen-resultado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .acciones {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .ejercicio {
+        padding: 15px;
     }
 }

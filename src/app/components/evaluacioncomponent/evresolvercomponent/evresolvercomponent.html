@@ -35,24 +35,26 @@
         </mat-select>
     </mat-form-field>
 
-    <button matButton type="button" (click)="comenzar()">Comenzar</button>
+    <button matButton class="boton-principal" type="button" (click)="comenzar()">Comenzar</button>
     }
 
     @if (fase === 'resolviendo') {
-    <p class="progreso">Ejercicio {{ indice + 1 }} de {{ examen.length }}</p>
-    <div class="ejercicio">
-        <p>{{ examen[indice].enunciado }}</p>
+    <p class="progreso">Ejercicio {{ indice + 1 }} <span>de {{ examen.length }}</span></p>
+    <div class="ejercicio tarjeta-ejercicio">
+        <p class="enunciado">{{ examen[indice].enunciado }}</p>
         <mat-form-field class="example-full-width">
             <mat-label>Tu respuesta</mat-label>
             <textarea matInput rows="4" [(ngModel)]="respuestas[indice]" name="respuesta"></textarea>
         </mat-form-field>
     </div>
-    <button matButton type="button" (click)="anterior()" [disabled]="indice === 0">Anterior</button>
-    @if (indice < examen.length - 1) {
-    <button matButton type="button" (click)="siguiente()">Siguiente</button>
-    } @else {
-    <button matButton type="button" (click)="finalizar()">Finalizar</button>
-    }
+    <div class="acciones">
+        <button matButton type="button" (click)="anterior()" [disabled]="indice === 0">Anterior</button>
+        @if (indice < examen.length - 1) {
+        <button matButton class="boton-principal" type="button" (click)="siguiente()">Siguiente</button>
+        } @else {
+        <button matButton class="boton-principal" type="button" (click)="finalizar()">Finalizar</button>
+        }
+    </div>
     }
 
     @if (fase === 'calificando') {
@@ -60,55 +62,70 @@
     }
 
     @if (fase === 'resultado') {
-    <h3>Tu puntaje: {{ puntaje }} / 20</h3>
-    @if (guardada) {
-    <p class="ok">Evaluación registrada correctamente</p>
-    }
+    <section class="resumen-resultado">
+        <div>
+            <p class="etiqueta-puntaje">PUNTAJE FINAL</p>
+            <h3 class="puntaje">{{ puntaje }} <span>/ 20</span></h3>
+        </div>
+        @if (guardada) {
+        <p class="ok"><span class="icono-ok">✓</span> Evaluación registrada correctamente</p>
+        }
+    </section>
 
     @for (r of resultados; track $index; let i = $index) {
-    <div class="ejercicio">
-        <h4>Ejercicio {{ i + 1 }}</h4>
-        <p>{{ r.enunciado }}</p>
-        <p><b>Tu respuesta:</b> {{ r.respuesta || '(sin respuesta)' }}</p>
-        @if (r.correcta) {
-        <p class="ok">Correcto</p>
-        } @else {
-        <p class="error">Incorrecto</p>
-        }
+    <article class="ejercicio tarjeta-resultado">
+        <div class="cabecera-ejercicio">
+            <h4>Ejercicio {{ i + 1 }}</h4>
+            @if (r.correcta) {
+            <span class="estado correcto">Correcto</span>
+            } @else {
+            <span class="estado incorrecto">Incorrecto</span>
+            }
+        </div>
+        <p class="enunciado">{{ r.enunciado }}</p>
+        <p class="respuesta-alumno"><b>Tu respuesta:</b> {{ r.respuesta || '(sin respuesta)' }}</p>
         @if (r.comentario) {
-        <p>{{ r.comentario }}</p>
+        <p class="comentario">{{ r.comentario }}</p>
         }
         @if (r.pasos.length > 0) {
         <h5>Solución paso a paso</h5>
-        <ol>
+        <mat-stepper orientation="vertical" class="pasos-evaluacion">
             @for (p of r.pasos; track $index) {
-            <li>{{ p }}</li>
+            <mat-step [label]="titulo(p)">
+                <p class="paso-texto">{{ texto(p) }}</p>
+            </mat-step>
             }
-        </ol>
+        </mat-stepper>
         }
-    </div>
+    </article>
     }
 
-    <button matButton type="button" (click)="reforzar()">Reforzar con IA</button>
-    <button matButton type="button" (click)="reiniciar()">Nueva evaluación</button>
+    <div class="acciones-resultados">
+        <button matButton class="boton-principal" type="button" (click)="reforzar()">Reforzar con IA</button>
+        <button matButton class="boton-secundario" type="button" (click)="reiniciar()">Nueva evaluación</button>
+    </div>
 
     @if (mensajeRefuerzo) {
     <p class="mensaje">{{ mensajeRefuerzo }}</p>
     }
     @if (refuerzo.length > 0) {
-    <h3>Ejercicios de refuerzo</h3>
+    <h3 class="titulo-refuerzo">Ejercicios de refuerzo</h3>
     @for (e of refuerzo; track $index; let i = $index) {
-    <div class="ejercicio">
-        <h4>Refuerzo {{ i + 1 }}</h4>
-        <p>{{ e.enunciado }}</p>
+    <article class="ejercicio tarjeta-resultado">
+        <div class="cabecera-ejercicio">
+            <h4>Refuerzo {{ i + 1 }}</h4>
+        </div>
+        <p class="enunciado">{{ e.enunciado }}</p>
         <h5>Solución paso a paso</h5>
-        <ol>
+        <mat-stepper orientation="vertical" class="pasos-evaluacion">
             @for (p of e.pasos; track $index) {
-            <li>{{ p }}</li>
+            <mat-step [label]="titulo(p)">
+                <p class="paso-texto">{{ texto(p) }}</p>
+            </mat-step>
             }
-        </ol>
-        <p><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
-    </div>
+        </mat-stepper>
+        <p class="respuesta-alumno"><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
+    </article>
     }
     }
     }

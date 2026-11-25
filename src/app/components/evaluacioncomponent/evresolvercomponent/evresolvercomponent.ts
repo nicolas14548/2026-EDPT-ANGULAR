@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatStepperModule } from '@angular/material/stepper';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
 import { Evaluacionservice } from '../../../services/evaluacionservice';
 import { Groqservice } from '../../../services/groqservice';
@@ -16,7 +17,7 @@ import { Usuarioservice } from '../../../services/usuarioservice';
 
 @Component({
   selector: 'app-evresolvercomponent',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatStepperModule],
   templateUrl: './evresolvercomponent.html',
   styleUrl: './evresolvercomponent.css',
 })
@@ -53,6 +54,16 @@ export class Evresolvercomponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
+  titulo(p: string): string {
+    const i = p.indexOf(':')
+    return i > 0 ? p.substring(0, i) : 'Paso'
+  }
+
+  texto(p: string): string {
+    const i = p.indexOf(':')
+    return i > 0 ? p.substring(i + 1).trim() : p
+  }
+
   get materias(): string[] {
     return [...new Set(this.ejercicios
       .filter(e => e.estado === 'ACTIVO')
@@ -69,16 +80,16 @@ export class Evresolvercomponent implements OnInit {
     this.idEstudiante = this.lS.getUserId() ?? 0
     this.estudianteNombre = this.lS.getUsername()
     if (this.idEstudiante < 1) {
-      this.uS.getUsuario().subscribe({
-        next: data => {
-          const correo = this.estudianteNombre.trim().toLowerCase()
-          const usuario = data.find(u => u.email.trim().toLowerCase() === correo)
-          if (usuario) {
-            this.idEstudiante = usuario.id
-          }
+      this.uS.getMe().subscribe({
+        next: usuario => {
+          this.idEstudiante = usuario.id
           this.cdr.detectChanges()
         },
-        error: err => console.log(err)
+        error: err => {
+          console.error('Error al cargar el usuario autenticado', err)
+          this.mensaje = 'No se pudo identificar su usuario. Cierre sesión e inicie de nuevo.'
+          this.cdr.detectChanges()
+        }
       })
     }
     this.cargarEjercicios()

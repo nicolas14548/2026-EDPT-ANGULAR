@@ -6,7 +6,9 @@
     <div>
       <h1>EDUCACIÓN PARA TODOS</h1>
       <p class="hero-texto">Refuerza lo que aprendes en clase</p>
+            @if (puedeEmpezar) {
             <button matButton class="boton-blanco" [routerLink]="rutaInicio">Empieza ya</button>
+            }
     </div>
     <img class="imagen" src="images/logo.png" alt="Estudiantes usando la plataforma">
   </div>

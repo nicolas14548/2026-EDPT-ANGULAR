@@ -2,15 +2,16 @@
     <h2>Generar ejercicios con IA</h2>
 
     <form (ngSubmit)="generarEjercicios()">
-        <p>Foto de la página del libro (opcional si escribe una descripción):</p>
-        <input type="file" accept="image/*" (change)="onFileSelected($event)">
+        <p>Foto del libro (opcional si escribes el ejercicio):</p>
+        <input class="selector-archivo" type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
         <img [src]="imagenBase64" alt="Vista previa" class="vista">
         }
 
         <mat-form-field class="example-full-width">
-            <mat-label>Descripción del contenido (si no sube foto)</mat-label>
+            <mat-label>Descripción del ejercicio escrito o instrucciones adicionales</mat-label>
             <textarea matInput rows="4" [(ngModel)]="descripcion" name="descripcion"></textarea>
+            <mat-hint>Si no subes foto, describe el contenido.</mat-hint>
         </mat-form-field>
 
         <mat-form-field>
@@ -49,7 +50,7 @@
             </mat-select>
         </mat-form-field>
 
-        <button matButton type="submit">Generar</button>
+        <button matButton="filled" type="submit">Generar</button>
     </form>
 
     @if (mensaje) {
@@ -57,31 +58,41 @@
     }
 
     @if (analisis) {
-    <div class="ejercicio">
+    <div class="analisis">
         <p><b>Área:</b> {{ analisis.area }}</p>
         <p><b>Competencia:</b> {{ analisis.competencia }}</p>
-        <p><b>Idea elegida por la IA:</b> {{ analisis.mejorRama }}</p>
+        <p><b>Enfoque:</b> {{ analisis.mejorRama }}</p>
     </div>
     }
 
     @for (e of ejercicios; track $index; let i = $index) {
-    <div class="ejercicio">
-        <h3>Ejercicio {{ i + 1 }}</h3>
-        <p>{{ e.enunciado }}</p>
+    <mat-card class="tarjeta">
+        <mat-card-header>
+            <mat-card-title>Ejercicio {{ i + 1 }}</mat-card-title>
+        </mat-card-header>
 
-        <h4>Solución paso a paso</h4>
-        <ol>
-            @for (p of e.pasos; track $index) {
-            <li>{{ p }}</li>
+        <mat-card-content>
+            <p class="enunciado">{{ e.enunciado }}</p>
+
+            <h4>Solución paso a paso</h4>
+            <mat-stepper orientation="vertical" class="pasos">
+                @for (p of e.pasos; track $index) {
+                <mat-step [label]="titulo(p)">
+                    <p class="paso-texto">{{ texto(p) }}</p>
+                </mat-step>
+                }
+            </mat-stepper>
+
+            <p class="respuesta"><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
+        </mat-card-content>
+
+        <mat-card-actions>
+            @if (guardados[i]) {
+            <p class="ok">Guardado correctamente</p>
+            } @else {
+            <button matButton="filled" type="button" (click)="guardarEjercicio(e, i)">Guardar</button>
             }
-        </ol>
-        <p><b>Respuesta:</b> {{ e.respuestaCorrecta }}</p>
-
-        @if (guardados[i]) {
-        <p class="ok">Guardado correctamente</p>
-        } @else {
-        <button type="button" (click)="guardarEjercicio(e, i)">Guardar</button>
-        }
-    </div>
+        </mat-card-actions>
+    </mat-card>
     }
 </div>

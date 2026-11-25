@@ -19,7 +19,7 @@ export class Evlistcomponent implements OnInit {
 
   esAdmin = inject(Loginservice).hasAnyRole(['ADMIN'])
 
-  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C8', 'C9', 'C6', 'C7']
+  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
   dataSource: EvaluacionDTO[] = []
   mensaje: string = ''
 
@@ -42,14 +42,6 @@ export class Evlistcomponent implements OnInit {
         this.cdr.detectChanges()
       }, error: err => console.log(err)
     })
-  }
-
-  nombreUsuario(id: number | null): string {
-    if (id == null) {
-      return '-'
-    }
-    const usuario = this.listaUsuarios.find(u => u.id === id)
-    return usuario ? `${usuario.nombre} ${usuario.apellido}` : String(id)
   }
 
   obtener(): void {

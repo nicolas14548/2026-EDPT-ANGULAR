@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatStepperModule } from '@angular/material/stepper';
 import { Groqservice } from '../../../services/groqservice';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
 import { Loginservice } from '../../../services/loginservice';
@@ -12,7 +14,10 @@ import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
 
 @Component({
   selector: 'app-ejiacomponent',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    FormsModule, MatButtonModule, MatFormFieldModule,
+    MatInputModule, MatSelectModule, MatCardModule, MatStepperModule
+  ],
   templateUrl: './ejiacomponent.html',
   styleUrl: './ejiacomponent.css',
 })
@@ -26,6 +31,7 @@ export class Ejiacomponent {
   ejercicios: EjercicioIADTO[] = []
   guardados: boolean[] = []
   mensaje: string = ''
+  generando: boolean = false
   analisis: any = null
   materias: string[] = [
     'Matemática',
@@ -47,6 +53,16 @@ export class Ejiacomponent {
     private lS: Loginservice,
     private cdr: ChangeDetectorRef
   ) { }
+
+  titulo(p: string): string {
+    const i = p.indexOf(':')
+    return i > 0 ? p.substring(0, i) : 'Paso'
+  }
+
+  texto(p: string): string {
+    const i = p.indexOf(':')
+    return i > 0 ? p.substring(i + 1).trim() : p
+  }
 
   onFileSelected(event: Event) {
     const archivo = (event.target as HTMLInputElement).files?.[0]
@@ -85,6 +101,7 @@ export class Ejiacomponent {
 
   private iniciarGeneracion(): void {
     this.mensaje = 'Generando.....'
+    this.generando = true
     this.ejercicios = []
     this.guardados = []
     this.analisis = null
@@ -109,10 +126,12 @@ export class Ejiacomponent {
           console.error('JSON inválido', err)
           this.mensaje = 'La IA no devolvió un formato válido. Intente de nuevo.'
         }
+        this.generando = false
         this.cdr.detectChanges()
       },
       error: err => {
         console.error('Error al llamar a Groq', err)
+        this.generando = false
         this.mensaje = 'No se pudo generar los ejercicios'
         this.cdr.detectChanges()
       }

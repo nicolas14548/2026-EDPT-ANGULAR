@@ -19,6 +19,7 @@
     </mat-menu>
     }
 
+    @if (esAdmin || esDocente || esEstudiante) {
     <button matButton [matMenuTriggerFor]="menuEjercicio" style="color: aliceblue;">Ejercicio</button>
     <mat-menu #menuEjercicio="matMenu">
       @if (esDocente) {
@@ -43,8 +44,9 @@
       <button mat-menu-item routerLink="/evaluacion/resolver">Resolver evaluación</button>
       }
     </mat-menu>
+    }
 
-    @if (esDocente) {
+    @if (esDocente || esApoderado) {
     <button matButton routerLink="/dashboard" style="color: aliceblue;">Dashboard</button>
     }
 
