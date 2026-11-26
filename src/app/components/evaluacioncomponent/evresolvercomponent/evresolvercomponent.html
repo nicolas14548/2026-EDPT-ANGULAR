@@ -6,9 +6,10 @@
     <p class="estudiante">Estudiante: {{ estudianteNombre }}</p>
     }
 
+    <ng-container [formGroup]="form">
     <mat-form-field>
         <mat-label>Materia</mat-label>
-        <mat-select [(ngModel)]="materia" (selectionChange)="tema = ''">
+        <mat-select formControlName="materia" (selectionChange)="form.patchValue({ tema: '' })">
         @for (m of materias; track m) {
         <mat-option [value]="m">{{ m }}</mat-option>
         }
@@ -17,7 +18,7 @@
 
     <mat-form-field>
         <mat-label>Tema</mat-label>
-        <mat-select [(ngModel)]="tema">
+        <mat-select formControlName="tema">
         @for (t of temas; track t) {
         <mat-option [value]="t">{{ t }}</mat-option>
         }
@@ -26,7 +27,7 @@
 
     <mat-form-field>
         <mat-label>Cantidad de ejercicios</mat-label>
-        <mat-select [(ngModel)]="cantidad">
+        <mat-select formControlName="cantidad">
             <mat-option [value]="1">1</mat-option>
             <mat-option [value]="2">2</mat-option>
             <mat-option [value]="3">3</mat-option>
@@ -34,17 +35,18 @@
             <mat-option [value]="5">5</mat-option>
         </mat-select>
     </mat-form-field>
+    </ng-container>
 
     <button matButton class="boton-principal" type="button" (click)="comenzar()">Comenzar</button>
     }
 
     @if (fase === 'resolviendo') {
     <p class="progreso">Ejercicio {{ indice + 1 }} <span>de {{ examen.length }}</span></p>
-    <div class="ejercicio tarjeta-ejercicio">
+    <div class="ejercicio tarjeta-ejercicio" [formGroup]="form">
         <p class="enunciado">{{ examen[indice].enunciado }}</p>
         <mat-form-field class="example-full-width">
             <mat-label>Tu respuesta</mat-label>
-            <textarea matInput rows="4" [(ngModel)]="respuestas[indice]" name="respuesta"></textarea>
+            <textarea matInput rows="4" formControlName="respuesta"></textarea>
         </mat-form-field>
     </div>
     <div class="acciones">

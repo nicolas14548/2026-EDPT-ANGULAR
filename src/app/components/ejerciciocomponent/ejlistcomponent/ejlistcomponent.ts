@@ -8,6 +8,7 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { RouterLink } from '@angular/router';
 import { EjercicioDTO } from '../../../models/EjercicioDTO';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
+import { textoPaso, tituloPaso } from '../../../core/utils/pasos';
 
 @Component({
   selector: 'app-ejlistcomponent',
@@ -80,12 +81,10 @@ export class Ejlistcomponent implements OnInit {
   }
 
   titulo(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(0, i) : 'Paso'
+    return tituloPaso(p)
   }
 
   texto(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(i + 1).trim() : p
+    return textoPaso(p)
   }
 }

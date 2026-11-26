@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,34 +14,28 @@ import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
 import { EvaluacionInsertDTO } from '../../../models/EvaluacionInsertDTO';
 import { ResultadoItemDTO } from '../../../models/ResultadoItemDTO';
 import { Usuarioservice } from '../../../services/usuarioservice';
+import { textoPaso, tituloPaso } from '../../../core/utils/pasos';
 
 @Component({
   selector: 'app-evresolvercomponent',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatStepperModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatStepperModule],
   templateUrl: './evresolvercomponent.html',
   styleUrl: './evresolvercomponent.css',
 })
 export class Evresolvercomponent implements OnInit {
+  form: FormGroup
   fase: string = 'inicio'
   mensaje: string = ''
-
   ejercicios: EjercicioDTO[] = []
-  materia: string = ''
-  tema: string = ''
-  cantidad: number = 3
-
   idEstudiante: number = 0
   estudianteNombre: string = ''
-
   examen: EjercicioDTO[] = []
   indice: number = 0
   respuestas: string[] = []
   fechaInicio: string = ''
-
   resultados: ResultadoItemDTO[] = []
   puntaje: number = 0
   guardada: boolean = false
-
   refuerzo: EjercicioIADTO[] = []
   mensajeRefuerzo: string = ''
 
@@ -51,17 +45,23 @@ export class Evresolvercomponent implements OnInit {
     private uS: Usuarioservice,
     private gS: Groqservice,
     private lS: Loginservice,
+    private fb: FormBuilder,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {
+    this.form = this.fb.group({
+      materia: [''],
+      tema: [''],
+      cantidad: [3],
+      respuesta: ['']
+    });
+  }
 
   titulo(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(0, i) : 'Paso'
+    return tituloPaso(p)
   }
 
   texto(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(i + 1).trim() : p
+    return textoPaso(p)
   }
 
   get materias(): string[] {
@@ -72,7 +72,7 @@ export class Evresolvercomponent implements OnInit {
 
   get temas(): string[] {
     return [...new Set(this.ejercicios
-      .filter(e => e.estado === 'ACTIVO' && e.materia === this.materia)
+      .filter(e => e.estado === 'ACTIVO' && e.materia === this.form.value.materia)
       .map(e => e.tema))]
   }
 
@@ -123,26 +123,30 @@ export class Evresolvercomponent implements OnInit {
     }
   }
 
+  private disponibles(): EjercicioDTO[] {
+    const datos = this.form.value
+    return this.ejercicios.filter(e =>
+      e.estado === 'ACTIVO' &&
+      e.materia === datos.materia &&
+      e.tema === datos.tema)
+  }
+
   comenzar() {
     if (!this.validarComienzo()) return
     this.prepararExamen()
   }
 
   private validarComienzo(): boolean {
+    const datos = this.form.value
     if (this.idEstudiante < 1) {
       this.mensaje = 'Su sesión no tiene id de usuario. Cierre sesión e inicie de nuevo.'
       return false
     }
-    if (!this.materia || !this.tema) {
+    if (!datos.materia || !datos.tema) {
       this.mensaje = 'Seleccione la materia y el tema'
       return false
     }
-    const cantidad = Math.min(5, Math.max(1, Number(this.cantidad)))
-    const disponibles = this.ejercicios.filter(e =>
-      e.estado === 'ACTIVO' &&
-      e.materia === this.materia &&
-      e.tema === this.tema)
-    if (disponibles.length === 0) {
+    if (this.disponibles().length === 0) {
       this.mensaje = 'No hay ejercicios disponibles para esa materia y tema'
       return false
     }
@@ -150,30 +154,45 @@ export class Evresolvercomponent implements OnInit {
   }
 
   private prepararExamen(): void {
-    const cantidad = Math.min(5, Math.max(1, Number(this.cantidad)))
-    const disponibles = this.ejercicios.filter(e =>
-      e.estado === 'ACTIVO' &&
-      e.materia === this.materia &&
-      e.tema === this.tema)
-    this.examen = disponibles.slice(0, cantidad)
+    const cantidad = Math.min(5, Math.max(1, Number(this.form.value.cantidad)))
+    this.examen = this.disponibles().slice(0, cantidad)
     this.respuestas = this.examen.map(() => '')
+    this.form.patchValue({ respuesta: '' })
     this.indice = 0
     this.fechaInicio = this.ahora()
     this.mensaje = ''
     this.fase = 'resolviendo'
   }
 
+  private guardarRespuesta(): void {
+    this.respuestas[this.indice] = this.form.value.respuesta ?? ''
+  }
+
+  private mostrarRespuesta(): void {
+    this.form.patchValue({ respuesta: this.respuestas[this.indice] })
+  }
+
   siguiente() {
-    if (this.indice < this.examen.length - 1) this.indice++
+    if (this.indice < this.examen.length - 1) {
+      this.guardarRespuesta()
+      this.indice++
+      this.mostrarRespuesta()
+    }
   }
 
   anterior() {
-    if (this.indice > 0) this.indice--
+    if (this.indice > 0) {
+      this.guardarRespuesta()
+      this.indice--
+      this.mostrarRespuesta()
+    }
   }
 
   finalizar() {
+    this.guardarRespuesta()
     this.fase = 'calificando'
     this.mensaje = ''
+
     this.resultados = this.examen.map((e, i) => {
       const r = new ResultadoItemDTO()
       r.idEjercicio = e.id
@@ -247,6 +266,7 @@ export class Evresolvercomponent implements OnInit {
   }
 
   reforzar() {
+    const datos = this.form.value
     let nivel = this.examen[0].nivelDificultad
     if (this.puntaje >= 16) nivel++
     if (this.puntaje < 11) nivel--
@@ -256,7 +276,8 @@ export class Evresolvercomponent implements OnInit {
 
     this.mensajeRefuerzo = 'Generando.....'
     this.refuerzo = []
-    this.gS.generarRefuerzo(this.materia, this.tema, nivel, 3, fallados).subscribe({
+
+    this.gS.generarRefuerzo(datos.materia, datos.tema, nivel, 3, fallados).subscribe({
       next: data => {
         try {
           this.refuerzo = this.gS.leerJson(data).ejercicios ?? []
@@ -277,8 +298,7 @@ export class Evresolvercomponent implements OnInit {
   reiniciar() {
     this.fase = 'inicio'
     this.mensaje = ''
-    this.materia = ''
-    this.tema = ''
+    this.form.patchValue({ materia: '', tema: '', respuesta: '' })
     this.resultados = []
     this.refuerzo = []
     this.mensajeRefuerzo = ''

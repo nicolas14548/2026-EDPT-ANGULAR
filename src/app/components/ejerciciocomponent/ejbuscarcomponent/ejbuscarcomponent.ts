@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { EjercicioDTO } from '../../../models/EjercicioDTO';
 import { Ejercicioservice } from '../../../services/ejercicioservice';
+import { MATERIAS } from '../../../models/materias';
 
 @Component({
   selector: 'app-ejbuscarcomponent',
@@ -23,19 +24,7 @@ export class Ejbuscarcomponent {
   dataSource: EjercicioDTO[] = [];
   displayedColumns: string[] = ['c1', 'c2', 'c3', 'c4', 'c5'];
   materiaSeleccionada: string = '';
-  materias: any[] = [
-    { value: 'Matemática', viewValue: 'Matemática' },
-    { value: 'Comunicación', viewValue: 'Comunicación' },
-    { value: 'Inglés', viewValue: 'Inglés' },
-    { value: 'Personal Social', viewValue: 'Personal Social' },
-    { value: 'Ciencia y Tecnología', viewValue: 'Ciencia y Tecnología' },
-    { value: 'Arte y Cultura', viewValue: 'Arte y Cultura' },
-    { value: 'Educación Física', viewValue: 'Educación Física' },
-    { value: 'Educación Religiosa', viewValue: 'Educación Religiosa' },
-    { value: 'Ciencias Sociales', viewValue: 'Ciencias Sociales' },
-    { value: 'Desarrollo Personal, Ciudadanía y Cívica', viewValue: 'Desarrollo Personal, Ciudadanía y Cívica' },
-    { value: 'Educación para el Trabajo', viewValue: 'Educación para el Trabajo' },
-  ];
+  materias: string[] = MATERIAS
   mensaje: string = '';
 
   constructor(

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,57 +11,50 @@ import { Ejercicioservice } from '../../../services/ejercicioservice';
 import { Loginservice } from '../../../services/loginservice';
 import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
 import { EjercicioInsertDTO } from '../../../models/EjercicioInsertDTO';
+import { MATERIAS } from '../../../models/materias';
+import { textoPaso, tituloPaso } from '../../../core/utils/pasos';
 
 @Component({
   selector: 'app-ejiacomponent',
   imports: [
-    FormsModule, MatButtonModule, MatFormFieldModule,
+    ReactiveFormsModule, MatButtonModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatCardModule, MatStepperModule
   ],
   templateUrl: './ejiacomponent.html',
   styleUrl: './ejiacomponent.css',
 })
 export class Ejiacomponent {
-  materia: string = ''
-  tema: string = ''
-  descripcion: string = ''
-  nivel: number = 1
-  cantidad: number = 3
+  form: FormGroup
   imagenBase64: string | null = null
   ejercicios: EjercicioIADTO[] = []
   guardados: boolean[] = []
   mensaje: string = ''
   generando: boolean = false
   analisis: any = null
-  materias: string[] = [
-    'Matemática',
-    'Comunicación',
-    'Inglés',
-    'Personal Social',
-    'Ciencia y Tecnología',
-    'Arte y Cultura',
-    'Educación Física',
-    'Educación Religiosa',
-    'Ciencias Sociales',
-    'Desarrollo Personal, Ciudadanía y Cívica',
-    'Educación para el Trabajo'
-  ]
+  materias: string[] = MATERIAS
 
   constructor(
     private gS: Groqservice,
     private eS: Ejercicioservice,
     private lS: Loginservice,
+    private fb: FormBuilder,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {
+    this.form = this.fb.group({
+      descripcion: [''],
+      materia: [''],
+      tema: [''],
+      nivel: [1],
+      cantidad: [3]
+    });
+  }
 
   titulo(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(0, i) : 'Paso'
+    return tituloPaso(p)
   }
 
   texto(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(i + 1).trim() : p
+    return textoPaso(p)
   }
 
   onFileSelected(event: Event) {
@@ -84,15 +77,16 @@ export class Ejiacomponent {
   }
 
   private validarDatos(): boolean {
-    if (!this.materia) {
+    const datos = this.form.value
+    if (!datos.materia) {
       this.mensaje = 'Seleccione la materia'
       return false
     }
-    if (!this.tema.trim()) {
+    if (!(datos.tema ?? '').trim()) {
       this.mensaje = 'Ingrese el tema'
       return false
     }
-    if (!this.imagenBase64 && !this.descripcion.trim()) {
+    if (!this.imagenBase64 && !(datos.descripcion ?? '').trim()) {
       this.mensaje = 'Suba la foto de la página del libro o escriba una descripción del contenido'
       return false
     }
@@ -108,13 +102,14 @@ export class Ejiacomponent {
   }
 
   private obtenerEjercicios(): void {
+    const datos = this.form.value
     this.gS.ejerciciosDesdeLibro(
-      this.materia,
-      this.tema,
-      Number(this.nivel),
-      Number(this.cantidad),
+      datos.materia,
+      datos.tema,
+      Number(datos.nivel),
+      Number(datos.cantidad),
       this.imagenBase64,
-      this.descripcion.trim()
+      (datos.descripcion ?? '').trim()
     ).subscribe({
       next: data => {
         try {
@@ -139,14 +134,15 @@ export class Ejiacomponent {
   }
 
   guardarEjercicio(e: EjercicioIADTO, i: number) {
+    const datos = this.form.value
     const dto: EjercicioInsertDTO = {
       id: 0,
-      materia: this.materia,
-      tema: this.tema,
+      materia: datos.materia,
+      tema: datos.tema,
       enunciado: e.enunciado,
       contenidoJson: JSON.stringify({ pasos: e.pasos, imagen: this.imagenBase64 }),
       respuestaCorrecta: e.respuestaCorrecta,
-      nivelDificultad: Number(this.nivel),
+      nivelDificultad: Number(datos.nivel),
       generadoPorIa: true,
       idCreadoPor: this.lS.getUserId(),
       idActualizadoPor: null,

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,16 +8,16 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { Groqservice } from '../../../services/groqservice';
 import { EjercicioIADTO } from '../../../models/EjercicioIADTO';
 import { RevisionIADTO } from '../../../models/RevisionIADTO';
+import { textoPaso, tituloPaso } from '../../../core/utils/pasos';
 
 @Component({
   selector: 'app-ejrevisarcomponent',
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatStepperModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatStepperModule],
   templateUrl: './ejrevisarcomponent.html',
   styleUrl: './ejrevisarcomponent.css',
 })
 export class Ejrevisarcomponent {
-  materia: string = ''
-  descripcion: string = ''
+  form: FormGroup
   imagenBase64: string | null = null
   revision: RevisionIADTO | null = null
   mensaje: string = ''
@@ -27,17 +27,21 @@ export class Ejrevisarcomponent {
 
   constructor(
     private gS: Groqservice,
+    private fb: FormBuilder,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {
+    this.form = this.fb.group({
+      descripcion: [''],
+      materia: ['']
+    });
+  }
 
   titulo(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(0, i) : 'Paso'
+    return tituloPaso(p)
   }
 
   texto(p: string): string {
-    const i = p.indexOf(':')
-    return i > 0 ? p.substring(i + 1).trim() : p
+    return textoPaso(p)
   }
 
   onFileSelected(event: Event) {
@@ -60,11 +64,12 @@ export class Ejrevisarcomponent {
   }
 
   private validarDatos(): boolean {
-    if (!this.materia.trim()) {
+    const datos = this.form.value
+    if (!(datos.materia ?? '').trim()) {
       this.mensaje = 'Ingrese la materia'
       return false
     }
-    if (!this.imagenBase64 && !this.descripcion.trim()) {
+    if (!this.imagenBase64 && !(datos.descripcion ?? '').trim()) {
       this.mensaje = 'Suba una foto de su ejercicio o escríbalo en la descripción'
       return false
     }
@@ -79,10 +84,11 @@ export class Ejrevisarcomponent {
   }
 
   private obtenerRevision(): void {
+    const datos = this.form.value
     this.gS.revisarCuaderno(
-      this.materia,
+      datos.materia,
       this.imagenBase64,
-      this.descripcion.trim()
+      (datos.descripcion ?? '').trim()
     ).subscribe({
       next: data => {
         try {
@@ -114,7 +120,7 @@ export class Ejrevisarcomponent {
     this.refuerzo = []
     this.mensajeRefuerzo = 'Generando ejercicios de refuerzo...'
 
-    this.gS.generarRefuerzo(this.materia, referencia, null, 3, errores).subscribe({
+    this.gS.generarRefuerzo(this.form.value.materia, referencia, null, 3, errores).subscribe({
       next: data => {
         try {
           const ejercicios = this.gS.leerJson(data).ejercicios

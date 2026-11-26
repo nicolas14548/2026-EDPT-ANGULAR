@@ -6,9 +6,9 @@
         <mat-label>Seleccione una materia</mat-label>
 
         <mat-select [(value)]="materiaSeleccionada">
-            @for (m of materias; track m.value) {
-            <mat-option [value]="m.value">
-                {{ m.viewValue }}
+            @for (m of materias; track m) {
+            <mat-option [value]="m">
+                {{ m }}
             </mat-option>
             }
         </mat-select>

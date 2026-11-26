@@ -1,7 +1,7 @@
 <div class="container">
     <h2>Generar ejercicios con IA</h2>
 
-    <form (ngSubmit)="generarEjercicios()">
+    <form [formGroup]="form" (ngSubmit)="generarEjercicios()">
         <p>Foto del libro (opcional si escribes el ejercicio):</p>
         <input class="selector-archivo" type="file" accept="image/*" (change)="onFileSelected($event)">
         @if (imagenBase64) {
@@ -10,13 +10,13 @@
 
         <mat-form-field class="example-full-width">
             <mat-label>Descripción del ejercicio escrito o instrucciones adicionales</mat-label>
-            <textarea matInput rows="4" [(ngModel)]="descripcion" name="descripcion"></textarea>
+            <textarea matInput rows="4" formControlName="descripcion"></textarea>
             <mat-hint>Si no subes foto, describe el contenido.</mat-hint>
         </mat-form-field>
 
         <mat-form-field>
             <mat-label>Materia</mat-label>
-            <mat-select [(ngModel)]="materia" name="materia">
+            <mat-select formControlName="materia">
                 @for (m of materias; track m) {
                 <mat-option [value]="m">{{ m }}</mat-option>
                 }
@@ -25,12 +25,12 @@
 
         <mat-form-field class="example-full-width">
             <mat-label>Tema</mat-label>
-            <input matInput type="text" [(ngModel)]="tema" name="tema">
+            <input matInput type="text" formControlName="tema">
         </mat-form-field>
 
         <mat-form-field>
             <mat-label>Dificultad</mat-label>
-            <mat-select [(ngModel)]="nivel" name="nivel">
+            <mat-select formControlName="nivel">
                 <mat-option [value]="1">1</mat-option>
                 <mat-option [value]="2">2</mat-option>
                 <mat-option [value]="3">3</mat-option>
@@ -41,7 +41,7 @@
 
         <mat-form-field>
             <mat-label>Cantidad de ejercicios</mat-label>
-            <mat-select [(ngModel)]="cantidad" name="cantidad">
+            <mat-select formControlName="cantidad">
                 <mat-option [value]="1">1</mat-option>
                 <mat-option [value]="2">2</mat-option>
                 <mat-option [value]="3">3</mat-option>
