@@ -1,12 +1,25 @@
 <div class="container">
   <div>
-    <h2>Registro de Rol</h2>
+    <h2>Asignar Rol a Usuario</h2>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="insertar()">
       <mat-form-field class="example-full-width">
-        <mat-label>Nombre del Rol</mat-label>
-        <input matInput type="text" placeholder="DOCENTE" formControlName="nombre">
+        <mat-label>Usuario</mat-label>
+        <mat-select formControlName="idUser">
+          @for (u of usuarios; track u.id) {
+          <mat-option [value]="u.id">{{u.nombre}} {{u.apellido}} ({{u.email}})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <br>
+      <mat-form-field class="example-full-width">
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="rol">
+          @for (r of roles; track r) {
+          <mat-option [value]="r">{{r}}</mat-option>
+          }
+        </mat-select>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
@@ -15,7 +28,6 @@
       </mat-form-field>
       <br>
       <button matButton type="submit">Registrar</button>
-
     </form>
     @if(mensaje){
     <p>{{mensaje}}</p>

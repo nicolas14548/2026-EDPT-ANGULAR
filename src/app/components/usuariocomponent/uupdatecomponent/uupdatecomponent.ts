@@ -6,10 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Usuarioservice } from '../../../services/usuarioservice';
-import { Rolservice } from '../../../services/rolservice';
 import { UsuarioDTO } from '../../../models/UsuarioDTO';
 import { UsuarioInsertDTO } from '../../../models/UsuarioInsertDTO';
-import { RolDTO } from '../../../models/RolDTO';
+import { ROLES } from '../../../models/roles';
 
 @Component({
   selector: 'app-uupdatecomponent',
@@ -25,14 +24,13 @@ import { RolDTO } from '../../../models/RolDTO';
 export class Uupdatecomponent implements OnInit {
   id: number = 0
 
-  roles: RolDTO[] = []
+  roles: string[] = ROLES
   usuarios: UsuarioDTO[] = []
   form: FormGroup
   mensaje: string = ''
 
   constructor(
     private cS: Usuarioservice,
-    private rS: Rolservice,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
@@ -43,7 +41,7 @@ export class Uupdatecomponent implements OnInit {
       apellido: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
-      idRol: [null, Validators.required],
+      rol: [null, Validators.required],
       idApoderado: [null],
       idDocente: [null],
       grado: [null],
@@ -62,12 +60,6 @@ export class Uupdatecomponent implements OnInit {
       this.mensaje = 'ID inválido'
       return
     }
-    this.rS.getRol().subscribe({
-      next: data => {
-        this.roles = data
-        this.cdr.detectChanges()
-      }, error: err => console.log(err)
-    })
     this.cS.getUsuario().subscribe({
       next: data => {
         this.usuarios = data.filter(u => u.id !== this.id)
@@ -85,7 +77,7 @@ export class Uupdatecomponent implements OnInit {
           nombre: data.nombre,
           apellido: data.apellido,
           email: data.email,
-          idRol: data.idRol,
+          rol: data.rol,
           idApoderado: data.idApoderado,
           idCreadoPor: data.idCreadoPor,
           idActualizadoPor: data.idActualizadoPor,
@@ -115,7 +107,7 @@ export class Uupdatecomponent implements OnInit {
       apellido: this.form.value.apellido,
       email: this.form.value.email,
       password: this.form.value.password,
-      idRol: this.form.value.idRol,
+      rol: this.form.value.rol,
       idApoderado: this.form.value.idApoderado,
       idDocente: this.form.value.idDocente,
       grado: this.form.value.grado,

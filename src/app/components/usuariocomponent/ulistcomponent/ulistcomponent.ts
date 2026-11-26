@@ -5,8 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { UsuarioDTO } from '../../../models/UsuarioDTO';
 import { Usuarioservice } from '../../../services/usuarioservice';
-import { RolDTO } from '../../../models/RolDTO';
-import { Rolservice } from '../../../services/rolservice';
 
 @Component({
   selector: 'app-ulistcomponent',
@@ -21,20 +19,12 @@ export class Ulistcomponent implements OnInit {
   displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']
   dataSource: UsuarioDTO[] = []
   mensaje: string = ''
-  roles: RolDTO[] = []
 
   constructor(private cS: Usuarioservice,
-    private cdr: ChangeDetectorRef,
-    private rS: Rolservice
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
-    this.rS.getRol().subscribe({
-      next: data => {
-        this.roles = data
-        this.cdr.detectChanges()
-      }, error: err => console.log(err)
-    })
     this.obtener()
   }
 
@@ -51,9 +41,6 @@ export class Ulistcomponent implements OnInit {
     })
   }
 
-  nombreRol(idRol: number): string {
-    return this.roles.find(r => r.id === idRol)?.nombreRol ?? String(idRol)
-  }
 
   eliminar(id: number): void {
     this.cS.deleteUsuario(id).subscribe({

@@ -11,6 +11,7 @@ import { Uupdatecomponent } from './components/usuariocomponent/uupdatecomponent
 import { Ejerciciocomponent } from './components/ejerciciocomponent/ejerciciocomponent';
 import { Ejlistcomponent } from './components/ejerciciocomponent/ejlistcomponent/ejlistcomponent';
 import { Ejinsertcomponent } from './components/ejerciciocomponent/ejinsertcomponent/ejinsertcomponent';
+import { Ejbuscarcomponent } from './components/ejerciciocomponent/ejbuscarcomponent/ejbuscarcomponent';
 import { Ejupdatecomponent } from './components/ejerciciocomponent/ejupdatecomponent/ejupdatecomponent';
 import { Evaluacioncomponent } from './components/evaluacioncomponent/evaluacioncomponent';
 import { Evlistcomponent } from './components/evaluacioncomponent/evlistcomponent/evlistcomponent';
@@ -24,7 +25,6 @@ import { Evbuscarcomponent } from './components/evaluacioncomponent/evbuscarcomp
 import { Ejiacomponent } from './components/ejerciciocomponent/ejiacomponent/ejiacomponent';
 import { Ejrevisarcomponent } from './components/ejerciciocomponent/ejrevisarcomponent/ejrevisarcomponent';
 import { Ucantidadcomponent } from './components/usuariocomponent/ucantidadcomponent/ucantidadcomponent';
-import { Evcantidadcomponent } from './components/evaluacioncomponent/evcantidadcomponent/evcantidadcomponent';
 import { Evresolvercomponent } from './components/evaluacioncomponent/evresolvercomponent/evresolvercomponent';
 import { Reportcomponent } from './components/reportcomponent/reportcomponent';
 import { Report01component } from './components/reportcomponent/report01component/report01component';
@@ -168,6 +168,12 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['ADMIN', 'DOCENTE'] },
       },
+      {
+        path: 'buscar',
+        component: Ejbuscarcomponent,
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'DOCENTE', 'ESTUDIANTE'] },
+      },
             {
         path: 'generar-ia',
         component: Ejiacomponent,
@@ -188,12 +194,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     component: Evaluacioncomponent,
     children: [
-      {
-        path: 'cantidades',
-        component: Evcantidadcomponent,
-        canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'DOCENTE'] },
-      },
       {
         path: '',
         redirectTo: 'listar',

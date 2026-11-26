@@ -30,6 +30,7 @@
       @if (esEstudiante) {
       <button mat-menu-item routerLink="/ejercicio/revisar">Revisar mi ejercicio</button>
       }
+      <button mat-menu-item routerLink="/ejercicio/buscar">Buscar</button>
     </mat-menu>
 
     <button matButton [matMenuTriggerFor]="menuEvaluacion" style="color: aliceblue;">Evaluación</button>
@@ -37,7 +38,6 @@
       @if (esDocente) {
       <button mat-menu-item routerLink="/evaluacion/listar">Listar</button>
       <button mat-menu-item routerLink="/evaluacion/insertar">Insertar</button>
-      <button mat-menu-item routerLink="/evaluacion/cantidades">Cantidades</button>
       }
       <button mat-menu-item routerLink="/evaluacion/buscar">{{ esDocente ? 'Buscar' : 'Mis resultados' }}</button>
       @if (esEstudiante) {
@@ -46,6 +46,14 @@
     </mat-menu>
     }
 
+    @if (esDocente) {
+    <button matButton [matMenuTriggerFor]="menuReport" style="color: aliceblue;">Reportes</button>
+    <mat-menu #menuReport="matMenu">
+      <button mat-menu-item routerLink="/reportes/reporte01">Reporte 1</button>
+      <button mat-menu-item routerLink="/reportes/reporte02">Reporte 2</button>
+      <button mat-menu-item routerLink="/reportes/reporte03">Reporte 3</button>
+    </mat-menu>
+    }
     @if (esDocente || esApoderado) {
     <button matButton routerLink="/dashboard" style="color: aliceblue;">Dashboard</button>
     }

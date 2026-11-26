@@ -71,6 +71,7 @@ export class Report03component implements OnInit {
     this.mensaje = 'Buscando...'
     this.evS.getPorEstudiante(this.estudianteSeleccionado).subscribe({
       next: data => {
+        this.evaluaciones = data
         const excelente = data.filter(item =>
           item.puntaje !== null && item.puntaje >= 16
         ).length

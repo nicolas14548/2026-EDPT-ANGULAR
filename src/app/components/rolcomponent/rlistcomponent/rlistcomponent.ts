@@ -6,6 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { RolDTO } from '../../../models/RolDTO';
 import { Rolservice } from '../../../services/rolservice';
+import { Usuarioservice } from '../../../services/usuarioservice';
+import { UsuarioDTO } from '../../../models/UsuarioDTO';
 
 @Component({
   selector: 'app-rlistcomponent',
@@ -16,16 +18,29 @@ import { Rolservice } from '../../../services/rolservice';
 export class Rlistcomponent implements OnInit {
 
   esAdmin = inject(Loginservice).hasAnyRole(['ADMIN'])
-  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5']
+  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C6', 'C4', 'C5']
   dataSource: RolDTO[] = []
+  usuarios: UsuarioDTO[] = []
   mensaje: string = ''
 
   constructor(private cS: Rolservice,
+    private uS: Usuarioservice,
     private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.uS.getUsuario().subscribe({
+      next: data => {
+        this.usuarios = data
+        this.cdr.detectChanges()
+      }, error: err => console.log(err)
+    })
     this.obtener()
+  }
+
+  nombreUsuario(idUser: number): string {
+    const u = this.usuarios.find(x => x.id === idUser)
+    return u ? `${u.nombre} ${u.apellido} (${u.email})` : String(idUser)
   }
 
   obtener(): void {

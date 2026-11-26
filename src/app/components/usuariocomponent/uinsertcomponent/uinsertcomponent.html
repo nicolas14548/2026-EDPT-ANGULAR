@@ -27,9 +27,9 @@
       <br>
       <mat-form-field>
         <mat-label>Rol</mat-label>
-        <mat-select formControlName="idRol">
-          @for (r of roles; track r.id) {
-          <mat-option [value]="r.id">{{r.nombreRol}}</mat-option>
+        <mat-select formControlName="rol">
+          @for (r of roles; track r) {
+          <mat-option [value]="r">{{r}}</mat-option>
           }
         </mat-select>
       </mat-form-field>

@@ -4,7 +4,7 @@ export class UsuarioInsertDTO {
     apellido: string = ''
     email: string = ''
     password: string = ''
-    idRol: number = 0
+    rol: string = ''
     idApoderado: number | null = null
     idDocente: number | null = null
     grado: number | null = null

@@ -33,4 +33,10 @@ export class Ejercicioservice {
     return this.http.put<EjercicioInsertDTO>(this.apiURL, dto);
   }
 
+  getPorMateria(materia: string): Observable<EjercicioDTO[]> {
+    return this.http.get<EjercicioDTO[]>(`${this.apiURL}/materias`, {
+      params: { materia: materia }
+    });
+  }
+
 }

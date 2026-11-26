@@ -1,6 +1,7 @@
 export class RolDTO {
     id: number = 0
-    nombreRol: string = ''
+    rol: string = ''
+    idUser: number = 0
     descripcionRol: string = ''
     fechaCreacionRol: string | null = null
     actualizadoEnRol: string | null = null

@@ -53,7 +53,7 @@ button[mat-raised-button] {
 
 /* Efecto del botón */
 button[mat-raised-button]:hover {
-    background-color: #D71920;
+    background-color: #A8141A;
 }
 
 /* Mensaje */

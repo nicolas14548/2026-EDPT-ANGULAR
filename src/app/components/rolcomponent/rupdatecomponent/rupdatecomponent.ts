@@ -10,6 +10,7 @@ import { Usuarioservice } from '../../../services/usuarioservice';
 import { RolDTO } from '../../../models/RolDTO';
 import { RolInsertDTO } from '../../../models/RolInsertDTO';
 import { UsuarioDTO } from '../../../models/UsuarioDTO';
+import { ROLES } from '../../../models/roles';
 
 @Component({
   selector: 'app-rupdatecomponent',
@@ -25,6 +26,7 @@ import { UsuarioDTO } from '../../../models/UsuarioDTO';
 export class Rupdatecomponent implements OnInit {
   id: number = 0
   usuarios: UsuarioDTO[] = []
+  roles: string[] = ROLES
   form: FormGroup
   mensaje: string = ''
 
@@ -37,7 +39,8 @@ export class Rupdatecomponent implements OnInit {
   ) {
     this.form = this.fb.group({
       codigo: [0],
-      nombre: ['', Validators.required],
+      idUser: [null, Validators.required],
+      rol: [null, Validators.required],
       descripcion: ['', Validators.required],
       idCreadoPor: [null],
       idActualizadoPor: [null]
@@ -46,7 +49,6 @@ export class Rupdatecomponent implements OnInit {
 
   ngOnInit(): void {
     this.id = Number(this.route.snapshot.paramMap.get('id'))
-
     if (!this.id || isNaN(this.id)) {
       this.mensaje = 'ID inválido'
       return
@@ -65,7 +67,8 @@ export class Rupdatecomponent implements OnInit {
       next: (data: RolDTO) => {
         this.form.patchValue({
           codigo: data.id,
-          nombre: data.nombreRol,
+          idUser: data.idUser,
+          rol: data.rol,
           descripcion: data.descripcionRol,
           idCreadoPor: data.idCreadoPor,
           idActualizadoPor: data.idActualizadoPor
@@ -87,12 +90,12 @@ export class Rupdatecomponent implements OnInit {
     }
     const dto: RolInsertDTO = {
       id: this.form.value.codigo,
-      nombreRol: this.form.value.nombre,
+      rol: this.form.value.rol,
+      idUser: this.form.value.idUser,
       descripcionRol: this.form.value.descripcion,
       idCreadoPor: this.form.value.idCreadoPor,
       idActualizadoPor: this.form.value.idActualizadoPor
     }
-
     this.cS.update(dto).subscribe({
       next: () => {
         this.mensaje = 'Actualizado correctamente!!'

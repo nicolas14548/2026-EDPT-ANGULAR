@@ -3,7 +3,7 @@ export class UsuarioDTO {
     nombre: string = ''
     apellido: string = ''
     email: string = ''
-    idRol: number = 0
+    rol: string | null = null
     idApoderado: number | null = null
     idDocente: number | null = null
     grado: number | null = null

@@ -23,11 +23,10 @@ export class Loginservice {
         }
 
         if (this.isBrowser) {
-          const idUsuario = response.id ?? response.idUsuario ?? response.userId ?? null
           sessionStorage.setItem('token', response.token);
           sessionStorage.setItem('username', response.username ?? '');
           sessionStorage.setItem('roles', JSON.stringify(response.roles ?? []));
-          sessionStorage.setItem('idUsuario', idUsuario ? String(idUsuario) : '');
+          sessionStorage.setItem('idUsuario', response.id ? String(response.id) : '');
         }
       })
     );
