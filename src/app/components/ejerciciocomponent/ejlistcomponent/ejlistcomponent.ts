@@ -22,6 +22,8 @@ export class Ejlistcomponent implements OnInit {
 
   displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C13']
   dataSource: EjercicioDTO[] = []
+  paginaActual = 1
+  tamanoPagina = 10
   mensaje: string = ''
 
   seleccionado: EjercicioDTO | null = null
@@ -40,6 +42,7 @@ export class Ejlistcomponent implements OnInit {
     this.cS.getEjercicio().subscribe({
       next: data => {
         this.dataSource = data
+        this.paginaActual = Math.min(this.paginaActual, this.totalPaginas)
         this.cdr.detectChanges()
       }, error: err => {
         console.log(err)
@@ -47,6 +50,36 @@ export class Ejlistcomponent implements OnInit {
         this.cdr.detectChanges()
       }
     })
+  }
+
+  get datosPaginados(): EjercicioDTO[] {
+    const inicio = (this.paginaActual - 1) * this.tamanoPagina
+    return this.dataSource.slice(inicio, inicio + this.tamanoPagina)
+  }
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.dataSource.length / this.tamanoPagina))
+  }
+
+  get desde(): number {
+    return this.dataSource.length === 0 ? 0 : (this.paginaActual - 1) * this.tamanoPagina + 1
+  }
+
+  get hasta(): number {
+    return Math.min(this.paginaActual * this.tamanoPagina, this.dataSource.length)
+  }
+
+  cambiarTamanoPagina(event: Event): void {
+    this.tamanoPagina = Number((event.target as HTMLSelectElement).value)
+    this.paginaActual = 1
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaActual > 1) this.paginaActual--
+  }
+
+  paginaSiguiente(): void {
+    if (this.paginaActual < this.totalPaginas) this.paginaActual++
   }
 
   eliminarEjercicio(id: number): void {

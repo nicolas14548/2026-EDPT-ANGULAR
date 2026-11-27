@@ -20,6 +20,8 @@ export class Rlistcomponent implements OnInit {
   esAdmin = inject(Loginservice).hasAnyRole(['ADMIN'])
   displayedColumns: string[] = ['C1', 'C2', 'C3', 'C6', 'C4', 'C5']
   dataSource: RolDTO[] = []
+  paginaActual = 1
+  tamanoPagina = 10
   usuarios: UsuarioDTO[] = []
   mensaje: string = ''
 
@@ -47,6 +49,7 @@ export class Rlistcomponent implements OnInit {
     this.cS.getRol().subscribe({
       next: data => {
         this.dataSource = data
+        this.paginaActual = Math.min(this.paginaActual, this.totalPaginas)
         this.cdr.detectChanges()
       }, error: err => {
         console.log(err)
@@ -54,6 +57,36 @@ export class Rlistcomponent implements OnInit {
         this.cdr.detectChanges()
       }
     })
+  }
+
+  get datosPaginados(): RolDTO[] {
+    const inicio = (this.paginaActual - 1) * this.tamanoPagina
+    return this.dataSource.slice(inicio, inicio + this.tamanoPagina)
+  }
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.dataSource.length / this.tamanoPagina))
+  }
+
+  get desde(): number {
+    return this.dataSource.length === 0 ? 0 : (this.paginaActual - 1) * this.tamanoPagina + 1
+  }
+
+  get hasta(): number {
+    return Math.min(this.paginaActual * this.tamanoPagina, this.dataSource.length)
+  }
+
+  cambiarTamanoPagina(event: Event): void {
+    this.tamanoPagina = Number((event.target as HTMLSelectElement).value)
+    this.paginaActual = 1
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaActual > 1) this.paginaActual--
+  }
+
+  paginaSiguiente(): void {
+    if (this.paginaActual < this.totalPaginas) this.paginaActual++
   }
 
   eliminar(id: number): void {

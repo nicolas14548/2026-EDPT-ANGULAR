@@ -3,7 +3,7 @@
   <div>
     @if(dataSource.length>0){
     <!--Tabla de angular material-->
-    <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
+    <table mat-table [dataSource]="datosPaginados" class="mat-shadow-2">
 
       <ng-container matColumnDef="C1">
         <th mat-header-cell *matHeaderCellDef>ID</th>
@@ -62,6 +62,18 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
+    <div class="paginacion" aria-label="Paginación de usuarios">
+      <label for="tamanoPagina">Filas por página:</label>
+      <select id="tamanoPagina" [value]="tamanoPagina" (change)="cambiarTamanoPagina($event)">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25">25</option>
+      </select>
+      <span>Mostrando {{ desde }}–{{ hasta }} de {{ dataSource.length }}</span>
+      <button type="button" (click)="paginaAnterior()" [disabled]="paginaActual === 1">Anterior</button>
+      <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+      <button type="button" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">Siguiente</button>
+    </div>
     }@else {
     <p>No hay usuarios disponibles.</p>
     }

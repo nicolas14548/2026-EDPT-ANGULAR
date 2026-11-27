@@ -21,6 +21,8 @@ export class Evlistcomponent implements OnInit {
 
   displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
   dataSource: EvaluacionDTO[] = []
+  paginaActual = 1
+  tamanoPagina = 10
   mensaje: string = ''
 
   constructor(private cS: Evaluacionservice,
@@ -48,6 +50,7 @@ export class Evlistcomponent implements OnInit {
     this.cS.getEvaluacion().subscribe({
       next: data => {
         this.dataSource = data
+        this.paginaActual = Math.min(this.paginaActual, this.totalPaginas)
         this.cdr.detectChanges()
       }, error: err => {
         console.log(err)
@@ -55,6 +58,36 @@ export class Evlistcomponent implements OnInit {
         this.cdr.detectChanges()
       }
     })
+  }
+
+  get datosPaginados(): EvaluacionDTO[] {
+    const inicio = (this.paginaActual - 1) * this.tamanoPagina
+    return this.dataSource.slice(inicio, inicio + this.tamanoPagina)
+  }
+
+  get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.dataSource.length / this.tamanoPagina))
+  }
+
+  get desde(): number {
+    return this.dataSource.length === 0 ? 0 : (this.paginaActual - 1) * this.tamanoPagina + 1
+  }
+
+  get hasta(): number {
+    return Math.min(this.paginaActual * this.tamanoPagina, this.dataSource.length)
+  }
+
+  cambiarTamanoPagina(event: Event): void {
+    this.tamanoPagina = Number((event.target as HTMLSelectElement).value)
+    this.paginaActual = 1
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaActual > 1) this.paginaActual--
+  }
+
+  paginaSiguiente(): void {
+    if (this.paginaActual < this.totalPaginas) this.paginaActual++
   }
 
   nombreEstudiante(idEstudiante: number): string {
