@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
 })
 export class Groqservice {
 
-    private apiURL = `${environment.base}/api/ia/chat`
+    private apiURL = environment.groqUrl
 
   // BASE: se envía en TODAS las tareas
   private promptBase = `
@@ -135,7 +135,9 @@ TAREA: Crea ejercicios NUEVOS de refuerzo sobre la materia y el tema indicados, 
       ]
     }
 
-    return this.http.post(this.apiURL, body)
+    return this.http.post(this.apiURL, body, {
+      headers: { Authorization: `Bearer ${environment.groqApiKey}` }
+    })
   }
 
   ejerciciosDesdeLibro(
